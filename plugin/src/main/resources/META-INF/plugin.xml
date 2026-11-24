@@ -1,0 +1,11 @@
+<consulo-plugin url="https://github.com/consulo/consulo-angelscript">
+    <id>consulo.angelscript</id>
+    <name>AngelScript</name>
+    <depends optional="true">consulo.cpp</depends>
+    <category>Custom Languages</category>
+    <description>AngelScript: .as scripts and the as.predefined declarations of the host application. With the C/C++ plugin, the Angelscript of Unreal Engine (Hazelight) sees what Unreal reflects from C++ and what the Angelscript plugin binds.</description>
+
+    <tags>
+        <tag>custom.language</tag>
+    </tags>
+</consulo-plugin>

@@ -1,0 +1,6 @@
+<!-- The C-family file icon shape of IntelliJ Platform (Apache 2.0) with an A inside -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<path d="M14.5 5.16065V10.8394C14.5 11.3776 14.2116 11.8747 13.7442 12.1417L8.74421 14.9989C8.28306 15.2624 7.71694 15.2624 7.25579 14.9989L2.25579 12.1417C1.78843 11.8747 1.5 11.3776 1.5 10.8394V5.16065C1.5 4.62236 1.78843 4.12534 2.25579 3.85828L7.25579 1.00114C7.71694 0.737624 8.28306 0.737624 8.74421 1.00114L13.7442 3.85828C14.2116 4.12534 14.5 4.62236 14.5 5.16065Z"
+		  fill="#FFF4EB" stroke="#E66D17" stroke-dasharray="2 1.5"/>
+	<path d="M5.25 11.5L8 4.5L10.75 11.5M6.25 9.25H9.75" stroke="#E66D17" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

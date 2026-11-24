@@ -1,0 +1,26 @@
+// Extends the sample of AngelScript Support for the IntelliJ Platform, Copyright (c) 2026 Plumfire LLC, MIT License - see NOTICE.
+// Declarations the host application registers with the engine.
+class string
+{
+    uint length() const;
+    string opAdd(const string &in) const;
+    string &opAssign(const string &in);
+}
+
+class array<T>
+{
+    uint length() const;
+    void insertLast(const T &in);
+    T &opIndex(uint);
+    array<T> @opAssign(const array<T> &in);
+}
+
+class dictionary
+{
+    void set(const string &in key, ?&in value);
+    bool get(const string &in key, ?&out value) const;
+}
+
+void print(const string &in text);
+float sqrt(float value);
+int64 parseInt(const string &in, uint base = 10, uint &out byteCount = 0);

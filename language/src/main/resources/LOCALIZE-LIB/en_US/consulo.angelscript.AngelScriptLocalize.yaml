@@ -1,0 +1,114 @@
+angelscript.language.name:
+  text: AngelScript
+angelscript.file.type.description:
+  text: AngelScript
+angelscript.predefined.file.type.description:
+  text: AngelScript predefined declarations
+color.keyword:
+  text: Keyword
+color.number:
+  text: Number
+color.string:
+  text: String
+color.line.comment:
+  text: Line comment
+color.block.comment:
+  text: Block comment
+color.preprocessor.directive:
+  text: Preprocessor directive
+color.class.name:
+  text: Class
+color.interface.name:
+  text: Interface
+color.enum.name:
+  text: Enum
+color.type.alias:
+  text: Funcdef and typedef
+color.template.parameter:
+  text: Template parameter
+color.namespace:
+  text: Namespace
+color.constant:
+  text: Constant
+color.field:
+  text: Field
+color.property:
+  text: Property
+color.global.variable:
+  text: Global variable
+color.local.variable:
+  text: Local variable
+color.parameter:
+  text: Parameter
+color.method:
+  text: Method
+color.function.declaration:
+  text: Function declaration
+color.function.call:
+  text: Function call
+color.specifier:
+  text: Specifier (UPROPERTY)
+color.operation.sign:
+  text: Operator sign
+color.handle:
+  text: Handle (@)
+color.parentheses:
+  text: Parentheses
+color.braces:
+  text: Braces
+color.brackets:
+  text: Brackets
+color.comma:
+  text: Comma
+color.dot:
+  text: Dot
+color.semicolon:
+  text: Semicolon
+color.bad.character:
+  text: Bad character
+parser.expected.token:
+  text: "''{0}'' expected"
+parser.expected.name:
+  text: Name expected
+parser.expected.type:
+  text: Type expected
+parser.expected.expression:
+  text: Expression expected
+parser.expected.statement:
+  text: Statement expected
+parser.expected.declaration:
+  text: Declaration expected
+parser.expected.accessor:
+  text: get or set expected
+parser.expected.string:
+  text: String expected
+kind.class:
+  text: class
+kind.interface:
+  text: interface
+kind.enum:
+  text: enum
+kind.enum.constant:
+  text: enum constant
+kind.namespace:
+  text: namespace
+kind.typedef:
+  text: typedef
+kind.template.parameter:
+  text: template parameter
+kind.funcdef:
+  text: funcdef
+kind.function:
+  text: function
+kind.method:
+  text: method
+kind.property:
+  text: property
+kind.parameter:
+  text: parameter
+kind.local.variable:
+  text: local variable
+kind.field:
+  text: field
+kind.global.variable:
+  text: global variable
