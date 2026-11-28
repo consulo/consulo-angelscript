@@ -12,6 +12,10 @@ import consulo.language.lexer.FlexLexer;
   // start of the heredoc string being lexed
   private int myHeredocStart;
 
+  // how deep in the { } of the expression of a format string the lexer is, and of the expressions around it
+  private int myFormatDepth;
+  private final java.util.ArrayDeque<Integer> myOuterFormatDepths = new java.util.ArrayDeque<>();
+
   public _AngelScriptLexer() {
     this((java.io.Reader)null);
   }
@@ -56,6 +60,9 @@ import consulo.language.lexer.FlexLexer;
 // the rest of a directive line, lexed as code; the line end closes it
 %state DIRECTIVE
 %xstate HEREDOC
+// f"Name {Value ? "yes" : "no" :>10}": the text of a format string, and the code of its { }, lexed as code
+%xstate FORMAT_STRING
+%state FORMAT_EXPRESSION
 
 BLANK=[\ \t\f]
 NEW_LINE=\r\n|\r|\n
@@ -80,6 +87,12 @@ FLOAT_LITERAL={DECIMAL_FLOAT}[fF]
 DOUBLE_LITERAL={DECIMAL_FLOAT}
 
 ESCAPE_SEQUENCE=\\[^\r\n]
+
+// the specifier ending the expression of a format string, as Hazelight's preprocessor reads it: {Value :.3f},
+// {Name :_<40}, {Value =} and {Value =:.0f}
+FORMAT_SPEC_CHAR=[0-9dxXbconeEfFgG%,.\-+(#]
+FORMAT_ALIGN=[^{}\"\r\n]?[<>\^=]
+FORMAT_SPECIFIER=("="{BLANK}*)?":"{FORMAT_ALIGN}?{FORMAT_SPEC_CHAR}*{BLANK}*|"="{BLANK}*
 // a string, or a character when the engine reads single quotes so
 CHARACTER_LITERAL="'"([^\\\'\r\n]|{ESCAPE_SEQUENCE})*("'"|\\)?
 STRING_LITERAL=\"([^\\\"\r\n]|{ESCAPE_SEQUENCE})*(\"|\\)?
@@ -132,8 +145,57 @@ STRING_LITERAL=\"([^\\\"\r\n]|{ESCAPE_SEQUENCE})*(\"|\\)?
   }
 
 // Hazelight's Angelscript: f"{Value}" formats, n"Name" is an FName
-f{STRING_LITERAL} { return AngelScriptTokens.FORMAT_STRING_LITERAL; }
+f\" {
+    if (yystate() == FORMAT_EXPRESSION) {
+      myOuterFormatDepths.push(myFormatDepth);
+    }
+    else {
+      myOuterFormatDepths.clear();
+    }
+    yybegin(FORMAT_STRING);
+    return AngelScriptTokens.FORMAT_STRING_START;
+  }
 n{STRING_LITERAL} { return AngelScriptTokens.NAME_LITERAL; }
+
+// {{ and }} are the braces themselves
+<FORMAT_STRING> ([^\"{}\\\r\n]|{ESCAPE_SEQUENCE}|"{{"|"}}"|"}")+ { return AngelScriptTokens.FORMAT_STRING_TEXT; }
+<FORMAT_STRING> "{" {
+    myFormatDepth = 0;
+    yybegin(FORMAT_EXPRESSION);
+    return AngelScriptTokens.FORMAT_INTERPOLATION_START;
+  }
+<FORMAT_STRING> \" {
+    if (myOuterFormatDepths.isEmpty()) {
+      yybegin(YYINITIAL);
+    }
+    else {
+      myFormatDepth = myOuterFormatDepths.pop();
+      yybegin(FORMAT_EXPRESSION);
+    }
+    return AngelScriptTokens.FORMAT_STRING_END;
+  }
+<FORMAT_STRING> \\ { return AngelScriptTokens.FORMAT_STRING_TEXT; }
+// not closed on its line
+<FORMAT_STRING> {NEW_LINE} { yybegin(YYINITIAL); return AngelScriptTokens.WHITE_SPACE; }
+
+<FORMAT_EXPRESSION> ({BLANK}|{NEW_LINE})+ { return AngelScriptTokens.WHITE_SPACE; }
+<FORMAT_EXPRESSION> {FORMAT_SPECIFIER} / "}" {
+    if (myFormatDepth == 0) {
+      return AngelScriptTokens.FORMAT_SPECIFIER;
+    }
+    // the : of a ternary, the = of an assignment, deeper in { }
+    yypushback(yylength() - 1);
+    return yycharat(0) == ':' ? AngelScriptTokens.COLON : AngelScriptTokens.EQ;
+  }
+<FORMAT_EXPRESSION> "{" { myFormatDepth++; return AngelScriptTokens.LBRACE; }
+<FORMAT_EXPRESSION> "}" {
+    if (myFormatDepth > 0) {
+      myFormatDepth--;
+      return AngelScriptTokens.RBRACE;
+    }
+    yybegin(FORMAT_STRING);
+    return AngelScriptTokens.FORMAT_INTERPOLATION_END;
+  }
 
 {CHARACTER_LITERAL} { return AngelScriptTokens.CHARACTER_LITERAL; }
 {STRING_LITERAL} { return AngelScriptTokens.STRING_LITERAL; }

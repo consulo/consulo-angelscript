@@ -91,10 +91,34 @@ public class AngelScriptLexerTest {
             "STRING_LITERAL '\"a\\\"b\"'", "CHARACTER_LITERAL ''c''",
             "HEREDOC_STRING_LITERAL '\"\"\"line \"one\"\nline two\"\"\"'", "IDENTIFIER 'x'");
         assertTokens("Print(f\"Value {X}\", n\"Name\", if\"a\")",
-            "IDENTIFIER 'Print'", "LPARENTH '('", "FORMAT_STRING_LITERAL 'f\"Value {X}\"'", "COMMA ','", "NAME_LITERAL 'n\"Name\"'",
+            "IDENTIFIER 'Print'", "LPARENTH '('", "FORMAT_STRING_START 'f\"'", "FORMAT_STRING_TEXT 'Value '",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'X'", "FORMAT_INTERPOLATION_END '}'", "FORMAT_STRING_END '\"'",
+            "COMMA ','", "NAME_LITERAL 'n\"Name\"'",
             "COMMA ','", "IF_KEYWORD 'if'", "STRING_LITERAL '\"a\"'", "RPARENTH ')'");
         assertTokens("x = \"\"\"never closed\n;",
             "IDENTIFIER 'x'", "EQ '='", "HEREDOC_STRING_LITERAL '\"\"\"never closed\n;'");
+    }
+
+    @Test
+    public void testFormatStrings() {
+        // a string inside the { }, and a ternary : which is no specifier
+        assertTokens("Log(f\"Town: {Town.IsEmpty() ? \"(world)\" : Town} {{x}}\");",
+            "IDENTIFIER 'Log'", "LPARENTH '('", "FORMAT_STRING_START 'f\"'", "FORMAT_STRING_TEXT 'Town: '",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'Town'", "DOT '.'", "IDENTIFIER 'IsEmpty'", "LPARENTH '('", "RPARENTH ')'",
+            "QUEST '?'", "STRING_LITERAL '\"(world)\"'", "COLON ':'", "IDENTIFIER 'Town'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_STRING_TEXT ' {{x}}'", "FORMAT_STRING_END '\"'", "RPARENTH ')'", "SEMICOLON ';'");
+        // specifiers, the debug =, nested braces and a format string inside a format string
+        assertTokens("f\"{Z :.3f}{Value =}{Value =:.0f}{Name :_<40}{ {1, 2}[0] }{f\"{A}\"}\"",
+            "FORMAT_STRING_START 'f\"'",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'Z'", "FORMAT_SPECIFIER ':.3f'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'Value'", "FORMAT_SPECIFIER '='", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'Value'", "FORMAT_SPECIFIER '=:.0f'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'Name'", "FORMAT_SPECIFIER ':_<40'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_INTERPOLATION_START '{'", "LBRACE '{'", "INTEGER_LITERAL '1'", "COMMA ','", "INTEGER_LITERAL '2'", "RBRACE '}'",
+            "LBRACKET '['", "INTEGER_LITERAL '0'", "RBRACKET ']'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_INTERPOLATION_START '{'", "FORMAT_STRING_START 'f\"'", "FORMAT_INTERPOLATION_START '{'", "IDENTIFIER 'A'",
+            "FORMAT_INTERPOLATION_END '}'", "FORMAT_STRING_END '\"'", "FORMAT_INTERPOLATION_END '}'",
+            "FORMAT_STRING_END '\"'");
     }
 
     @Test

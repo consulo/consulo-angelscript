@@ -98,7 +98,8 @@ public final class AngelScriptTypeInference {
         if (type == AngelScriptElements.INDEX_EXPRESSION) {
             return typeOfOperatorCall(typeOf(firstExpression(expression)), "opIndex");
         }
-        if (type == AngelScriptElements.LITERAL_EXPRESSION && expression.getNode().findChildByType(AngelScriptTokens.STRINGS) != null) {
+        if (type == AngelScriptElements.FORMAT_STRING_EXPRESSION
+            || type == AngelScriptElements.LITERAL_EXPRESSION && expression.getNode().findChildByType(AngelScriptTokens.STRINGS) != null) {
             // a string literal constructs the string type the host application registers
             for (PsiElement stringType : AngelScriptResolver.resolveName("string", expression, AngelScriptResolver.TYPES)) {
                 return new AngelScriptResolvedType(stringType, List.of());

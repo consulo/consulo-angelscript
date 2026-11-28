@@ -230,6 +230,14 @@ public interface AngelScriptElements {
      */
     IElementType LAMBDA_EXPRESSION = new AngelScriptElementType("LAMBDA_EXPRESSION");
     /**
+     * {@code f"Name {Value :.2f}"}, a format string of Hazelight's Angelscript
+     */
+    IElementType FORMAT_STRING_EXPRESSION = new AngelScriptElementType("FORMAT_STRING_EXPRESSION");
+    /**
+     * {@code {Value :.2f}} of a format string: an expression, and a specifier after it
+     */
+    IElementType FORMAT_INTERPOLATION = new AngelScriptElementType("FORMAT_INTERPOLATION");
+    /**
      * {@code {1, 2, {3}}}
      */
     IElementType INIT_LIST = new AngelScriptElementType("INIT_LIST");

@@ -41,7 +41,13 @@ public interface AngelScriptTokens {
     IElementType DOUBLE_LITERAL = new AngelScriptTokenType("DOUBLE_LITERAL");
     IElementType INTEGER_LITERAL = new AngelScriptTokenType("INTEGER_LITERAL");
     IElementType HEREDOC_STRING_LITERAL = new AngelScriptTokenType("HEREDOC_STRING_LITERAL");
-    IElementType FORMAT_STRING_LITERAL = new AngelScriptTokenType("FORMAT_STRING_LITERAL");
+    // a format string of Hazelight's Angelscript, f"Name {Value :.2f}", in parts: its { } hold code
+    IElementType FORMAT_STRING_START = new AngelScriptTokenType("FORMAT_STRING_START");
+    IElementType FORMAT_STRING_TEXT = new AngelScriptTokenType("FORMAT_STRING_TEXT");
+    IElementType FORMAT_STRING_END = new AngelScriptTokenType("FORMAT_STRING_END");
+    IElementType FORMAT_INTERPOLATION_START = new AngelScriptTokenType("FORMAT_INTERPOLATION_START");
+    IElementType FORMAT_INTERPOLATION_END = new AngelScriptTokenType("FORMAT_INTERPOLATION_END");
+    IElementType FORMAT_SPECIFIER = new AngelScriptTokenType("FORMAT_SPECIFIER");
     IElementType NAME_LITERAL = new AngelScriptTokenType("NAME_LITERAL");
     IElementType CHARACTER_LITERAL = new AngelScriptTokenType("CHARACTER_LITERAL");
     IElementType STRING_LITERAL = new AngelScriptTokenType("STRING_LITERAL");
@@ -289,8 +295,16 @@ public interface AngelScriptTokens {
         STRING_LITERAL,
         CHARACTER_LITERAL,
         HEREDOC_STRING_LITERAL,
-        FORMAT_STRING_LITERAL,
         NAME_LITERAL
+    );
+
+    /**
+     * The text of a format string, around the code of its { }.
+     */
+    TokenSet FORMAT_STRING_PARTS = TokenSet.create(
+        FORMAT_STRING_START,
+        FORMAT_STRING_TEXT,
+        FORMAT_STRING_END
     );
 
     /**

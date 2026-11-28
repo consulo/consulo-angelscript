@@ -43,6 +43,8 @@ public class AngelScriptSyntaxHighlighter extends SyntaxHighlighterBase {
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.LINE_COMMENT", DefaultLanguageHighlighterColors.LINE_COMMENT);
     public static final TextAttributesKey BLOCK_COMMENT =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.BLOCK_COMMENT", DefaultLanguageHighlighterColors.BLOCK_COMMENT);
+    public static final TextAttributesKey FORMAT_INTERPOLATION =
+        TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.FORMAT_INTERPOLATION", DefaultLanguageHighlighterColors.VALID_STRING_ESCAPE);
     public static final TextAttributesKey PREPROCESSOR_DIRECTIVE =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.PREPROCESSOR_DIRECTIVE", DefaultLanguageHighlighterColors.MACRO_KEYWORD);
     public static final TextAttributesKey SPECIFIER =
@@ -104,6 +106,10 @@ public class AngelScriptSyntaxHighlighter extends SyntaxHighlighterBase {
         fill(AngelScriptTokens.KEYWORDS, KEYWORD);
         fill(AngelScriptTokens.NUMBERS, NUMBER);
         fill(AngelScriptTokens.STRINGS, STRING);
+        fill(AngelScriptTokens.FORMAT_STRING_PARTS, STRING);
+        ATTRIBUTES.put(AngelScriptTokens.FORMAT_INTERPOLATION_START, FORMAT_INTERPOLATION);
+        ATTRIBUTES.put(AngelScriptTokens.FORMAT_INTERPOLATION_END, FORMAT_INTERPOLATION);
+        ATTRIBUTES.put(AngelScriptTokens.FORMAT_SPECIFIER, FORMAT_INTERPOLATION);
         fill(AngelScriptTokens.DIRECTIVES, PREPROCESSOR_DIRECTIVE);
         fill(AngelScriptTokens.OPERATORS, OPERATION_SIGN);
         ATTRIBUTES.put(AngelScriptTokens.AT, HANDLE);

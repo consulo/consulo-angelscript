@@ -8,6 +8,8 @@ color.keyword:
   text: Keyword
 color.number:
   text: Number
+color.format.interpolation:
+  text: Format string braces and specifier
 color.string:
   text: String
 color.line.comment:

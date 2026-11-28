@@ -270,6 +270,10 @@ public class AngelScriptExpressionParsing extends AngelScriptParsingBase {
             literal.done(LITERAL_EXPRESSION);
             return true;
         }
+        if (type == FORMAT_STRING_START) {
+            parseFormatString();
+            return true;
+        }
         if (type == THIS_KEYWORD || type == SUPER_KEYWORD) {
             PsiBuilder.Marker expression = mark();
             advance();
@@ -356,6 +360,40 @@ public class AngelScriptExpressionParsing extends AngelScriptParsingBase {
             i++;
         }
         return lookAhead(i) == LT;
+    }
+
+    /**
+     * {@code f"Name {Value :.2f}"}: the text, and an interpolation for each {@code { }} - its expression, and the
+     * specifier the lexer reads after it.
+     */
+    private void parseFormatString() {
+        PsiBuilder.Marker string = mark();
+        advance();
+        while (!eof()) {
+            if (consume(FORMAT_STRING_TEXT)) {
+                continue;
+            }
+            if (!at(FORMAT_INTERPOLATION_START)) {
+                break;
+            }
+
+            PsiBuilder.Marker interpolation = mark();
+            advance();
+            if (!parseAssignment()) {
+                error(AngelScriptLocalize.parserExpectedExpression());
+            }
+            consume(FORMAT_SPECIFIER);
+            if (!consume(FORMAT_INTERPOLATION_END)) {
+                // skip what does not parse, to the end of the { }
+                while (!eof() && !at(FORMAT_INTERPOLATION_END) && !at(FORMAT_STRING_END) && !at(FORMAT_STRING_TEXT)) {
+                    errorAndAdvance(AngelScriptLocalize.parserExpectedToken("}"));
+                }
+                consume(FORMAT_INTERPOLATION_END);
+            }
+            interpolation.done(FORMAT_INTERPOLATION);
+        }
+        expect(FORMAT_STRING_END, "\"");
+        string.done(FORMAT_STRING_EXPRESSION);
     }
 
     /**

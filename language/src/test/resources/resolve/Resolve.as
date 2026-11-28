@@ -50,6 +50,7 @@ void Main(int /*decl:param*/param)
 
     int /*decl:local*/local = /*ref:param*/param;
     /*ref:local*/local++;
+    string text = f"{/*ref:local*/local :03d} and {/*ref:param*/param > 0 ? "yes" : "no"}";
 
     geo::/*ref:Axis*/Axis a = geo::/*ref:X*/X;
     geo::Axis b = geo::Axis::/*ref:X*/X;

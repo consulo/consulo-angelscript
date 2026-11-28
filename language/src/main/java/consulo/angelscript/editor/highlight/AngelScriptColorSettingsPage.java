@@ -36,6 +36,7 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
         new AttributesDescriptor(AngelScriptLocalize.colorKeyword(), AngelScriptSyntaxHighlighter.KEYWORD),
         new AttributesDescriptor(AngelScriptLocalize.colorNumber(), AngelScriptSyntaxHighlighter.NUMBER),
         new AttributesDescriptor(AngelScriptLocalize.colorString(), AngelScriptSyntaxHighlighter.STRING),
+        new AttributesDescriptor(AngelScriptLocalize.colorFormatInterpolation(), AngelScriptSyntaxHighlighter.FORMAT_INTERPOLATION),
         new AttributesDescriptor(AngelScriptLocalize.colorLineComment(), AngelScriptSyntaxHighlighter.LINE_COMMENT),
         new AttributesDescriptor(AngelScriptLocalize.colorBlockComment(), AngelScriptSyntaxHighlighter.BLOCK_COMMENT),
         new AttributesDescriptor(AngelScriptLocalize.colorPreprocessorDirective(), AngelScriptSyntaxHighlighter.PREPROCESSOR_DIRECTIVE),
@@ -133,6 +134,7 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
                         <param>visitor</param>(<param>items</param>[<local>i</local>]);
                 }
                 <ns>shapes</ns>::<enum>Axis</enum> <local>axis</local> = <ns>shapes</ns>::<const>X</const>;
+                <fcall>print</fcall>(f"{<local>axis</local> :n} of {<param>items</param>.<method>length</method>()}");
                 <fcall>print</fcall>(\"""
                     a heredoc string
                     \""");
