@@ -15,7 +15,9 @@
  */
 package consulo.angelscript.psi;
 
-import consulo.angelscript.psi.impl.AngelScriptElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 import org.jspecify.annotations.Nullable;
 
@@ -27,9 +29,13 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptVariableDeclaration extends AngelScriptElementImpl {
+public class AngelScriptVariableDeclaration extends AngelScriptStubElementImpl<AngelScriptDeclarationStub<AngelScriptVariableDeclaration>> {
     public AngelScriptVariableDeclaration(ASTNode node) {
         super(node);
+    }
+
+    public AngelScriptVariableDeclaration(AngelScriptDeclarationStub<AngelScriptVariableDeclaration> stub, AngelScriptStubElementType<AngelScriptVariableDeclaration> type) {
+        super(stub, type);
     }
 
     public @Nullable AngelScriptType getType() {
@@ -37,6 +43,6 @@ public class AngelScriptVariableDeclaration extends AngelScriptElementImpl {
     }
 
     public List<AngelScriptVariable> getVariables() {
-        return AngelScriptPsiUtil.children(this, AngelScriptVariable.class);
+        return stubOrPsiChildren(AngelScriptVariable.class);
     }
 }

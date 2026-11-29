@@ -15,40 +15,27 @@
  */
 package consulo.angelscript.psi.impl;
 
-import consulo.angelscript.lexer.AngelScriptTokens;
-import consulo.angelscript.psi.AngelScriptFile;
-import consulo.angelscript.psi.AngelScriptSourcePosition;
-import consulo.angelscript.psi.resolve.AngelScriptDeclarations;
+import consulo.angelscript.psi.AngelScriptNamedElement;
 import consulo.language.ast.ASTNode;
-import consulo.language.impl.ast.LeafElement;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiNameIdentifierOwner;
 import consulo.language.util.IncorrectOperationException;
-import consulo.localize.LocalizeValue;
 import consulo.navigation.ItemPresentation;
-import consulo.ui.image.Image;
-import consulo.virtualFileSystem.VirtualFile;
-import consulo.virtualFileSystem.VirtualFileManager;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Map;
-import java.util.NavigableMap;
-
 /**
- * A declaration with a name: the identifier is its first one, which the subclass may choose otherwise.
+ * A declaration with a name and no stub - a parameter, a template parameter: the identifier is its first one.
  *
  * @author VISTALL
  * @since 2026-11-22
  */
-public abstract class AngelScriptNamedElementImpl extends AngelScriptElementImpl implements PsiNameIdentifierOwner {
+public abstract class AngelScriptNamedElementImpl extends AngelScriptElementImpl implements AngelScriptNamedElement {
     protected AngelScriptNamedElementImpl(ASTNode node) {
         super(node);
     }
 
     @Override
     public @Nullable PsiElement getNameIdentifier() {
-        return findChildByType(AngelScriptTokens.IDENTIFIER);
+        return AngelScriptNamedElements.firstIdentifier(this);
     }
 
     @Override
@@ -59,55 +46,12 @@ public abstract class AngelScriptNamedElementImpl extends AngelScriptElementImpl
 
     @Override
     public PsiElement setName(String name) throws IncorrectOperationException {
-        PsiElement identifier = getNameIdentifier();
-        if (identifier == null || !(identifier.getNode() instanceof LeafElement leaf)) {
-            throw new IncorrectOperationException("No name to rename in " + this);
-        }
-        leaf.replaceWithText(name);
-        return this;
+        return AngelScriptNamedElements.rename(this, name);
     }
 
-    /**
-     * The name, and where it is declared: its namespace, or its file in the global one.
-     */
     @Override
     public ItemPresentation getPresentation() {
-        return new ItemPresentation() {
-            @Override
-            public LocalizeValue getPresentableText() {
-                String name = getName();
-                return name == null ? LocalizeValue.empty() : LocalizeValue.of(name);
-            }
-
-            @Override
-            public @Nullable String getLocationString() {
-                String path = AngelScriptDeclarations.namespacePath(AngelScriptNamedElementImpl.this);
-                return path.isEmpty() ? getContainingFile().getName() : path;
-            }
-
-            @Override
-            public @Nullable Image getIcon() {
-                return null;
-            }
-        };
-    }
-
-    /**
-     * A generated declaration navigates to the C++ source it comes from.
-     */
-    @Override
-    public PsiElement getNavigationElement() {
-        NavigableMap<Integer, AngelScriptSourcePosition> positions = getContainingFile().getUserData(AngelScriptFile.SOURCE_POSITIONS);
-        Map.Entry<Integer, AngelScriptSourcePosition> entry = positions == null ? null : positions.floorEntry(getTextOffset());
-        if (entry != null) {
-            VirtualFile source = VirtualFileManager.getInstance().findFileByUrl(entry.getValue().fileUrl());
-            PsiFile file = source == null ? null : getManager().findFile(source);
-            PsiElement element = file == null ? null : file.findElementAt(entry.getValue().offset());
-            if (element != null) {
-                return element;
-            }
-        }
-        return super.getNavigationElement();
+        return AngelScriptNamedElements.presentation(this);
     }
 
     @Override

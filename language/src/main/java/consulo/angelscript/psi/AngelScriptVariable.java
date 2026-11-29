@@ -17,7 +17,13 @@ package consulo.angelscript.psi;
 
 import consulo.angelscript.lexer.AngelScriptTokens;
 import consulo.angelscript.psi.impl.AngelScriptElementImpl;
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
+import consulo.angelscript.psi.impl.AngelScriptElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import org.jspecify.annotations.Nullable;
@@ -28,9 +34,13 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptVariable extends AngelScriptNamedElementImpl {
+public class AngelScriptVariable extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptVariable>> {
     public AngelScriptVariable(ASTNode node) {
         super(node);
+    }
+
+    public AngelScriptVariable(AngelScriptDeclarationStub<AngelScriptVariable> stub, AngelScriptStubElementType<AngelScriptVariable> type) {
+        super(stub, type);
     }
 
     /**

@@ -29,7 +29,7 @@ import consulo.angelscript.psi.AngelScriptTemplateParameter;
 import consulo.angelscript.psi.AngelScriptTypedefDeclaration;
 import consulo.angelscript.psi.AngelScriptVariable;
 import consulo.angelscript.psi.AngelScriptVirtualProperty;
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.AngelScriptNamedElement;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.Language;
 import consulo.language.ast.TokenSet;
@@ -56,7 +56,7 @@ public class AngelScriptFindUsagesProvider implements FindUsagesProvider {
 
     @Override
     public boolean canFindUsagesFor(PsiElement element) {
-        return element instanceof AngelScriptNamedElementImpl named && named.getNameIdentifier() != null;
+        return element instanceof AngelScriptNamedElement named && named.getNameIdentifier() != null;
     }
 
     @Override

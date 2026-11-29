@@ -15,19 +15,21 @@
  */
 package consulo.angelscript.navigation;
 
-import consulo.angelscript.index.AngelScriptDeclarationIndex;
-import consulo.angelscript.psi.resolve.AngelScriptResolver;
+import consulo.angelscript.psi.stub.index.AngelScriptIndexKeys;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.function.Processor;
+import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
+import consulo.language.psi.PsiNamedElement;
 import consulo.language.psi.search.FindSymbolParameters;
 import consulo.language.psi.stub.IdFilter;
+import consulo.language.psi.stub.StubIndex;
 import consulo.navigation.NavigationItem;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Functions, global variables, virtual properties and enum constants of files and namespaces.
+ * Functions, methods, variables, fields, virtual properties and enum constants, by the stub index of symbol names.
  *
  * @author VISTALL
  * @since 2026-11-22
@@ -36,11 +38,12 @@ import org.jspecify.annotations.Nullable;
 public class AngelScriptGotoSymbolContributor implements GotoSymbolContributor {
     @Override
     public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
-        AngelScriptNavigation.processNames(AngelScriptDeclarationIndex::symbolName, processor, scope, filter);
+        StubIndex.getInstance().processAllKeys(AngelScriptIndexKeys.SYMBOL_NAME, processor, (ProjectAwareSearchScope) scope, filter);
     }
 
     @Override
     public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
-        AngelScriptNavigation.processElements(AngelScriptDeclarationIndex.symbolKey(name), name, AngelScriptResolver::isValue, processor, parameters);
+        StubIndex.getInstance().processElements(AngelScriptIndexKeys.SYMBOL_NAME, name, parameters.getProject(), parameters.getSearchScope(),
+            parameters.getIdFilter(), PsiNamedElement.class, element -> !(element instanceof NavigationItem item) || processor.process(item));
     }
 }

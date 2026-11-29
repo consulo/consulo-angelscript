@@ -15,15 +15,21 @@
  */
 package consulo.angelscript.psi;
 
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 
 /**
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptEnumConstant extends AngelScriptNamedElementImpl {
+public class AngelScriptEnumConstant extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptEnumConstant>> {
     public AngelScriptEnumConstant(ASTNode node) {
         super(node);
+    }
+
+    public AngelScriptEnumConstant(AngelScriptDeclarationStub<AngelScriptEnumConstant> stub, AngelScriptStubElementType<AngelScriptEnumConstant> type) {
+        super(stub, type);
     }
 }

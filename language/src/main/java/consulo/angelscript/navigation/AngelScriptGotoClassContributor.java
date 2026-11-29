@@ -15,22 +15,23 @@
  */
 package consulo.angelscript.navigation;
 
-import consulo.angelscript.index.AngelScriptDeclarationIndex;
 import consulo.angelscript.psi.resolve.AngelScriptDeclarations;
-import consulo.angelscript.psi.resolve.AngelScriptResolver;
+import consulo.angelscript.psi.stub.index.AngelScriptIndexKeys;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.function.Processor;
+import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoClassOrTypeContributor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiNamedElement;
 import consulo.language.psi.search.FindSymbolParameters;
 import consulo.language.psi.stub.IdFilter;
+import consulo.language.psi.stub.StubIndex;
 import consulo.navigation.NavigationItem;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Classes, interfaces, enums, funcdefs and typedefs.
+ * Classes, interfaces, structs, enums, funcdefs and typedefs, by the stub index of type names.
  *
  * @author VISTALL
  * @since 2026-11-22
@@ -39,12 +40,13 @@ import org.jspecify.annotations.Nullable;
 public class AngelScriptGotoClassContributor implements GotoClassOrTypeContributor {
     @Override
     public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
-        AngelScriptNavigation.processNames(AngelScriptDeclarationIndex::typeName, processor, scope, filter);
+        StubIndex.getInstance().processAllKeys(AngelScriptIndexKeys.TYPE_NAME, processor, (ProjectAwareSearchScope) scope, filter);
     }
 
     @Override
     public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
-        AngelScriptNavigation.processElements(AngelScriptDeclarationIndex.typeKey(name), name, AngelScriptResolver::isType, processor, parameters);
+        StubIndex.getInstance().processElements(AngelScriptIndexKeys.TYPE_NAME, name, parameters.getProject(), parameters.getSearchScope(),
+            parameters.getIdFilter(), PsiNamedElement.class, element -> !(element instanceof NavigationItem item) || processor.process(item));
     }
 
     @Override

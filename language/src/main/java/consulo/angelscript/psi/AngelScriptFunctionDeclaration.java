@@ -16,7 +16,9 @@
 package consulo.angelscript.psi;
 
 import consulo.angelscript.lexer.AngelScriptTokens;
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import org.jspecify.annotations.Nullable;
@@ -30,28 +32,34 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptFunctionDeclaration extends AngelScriptNamedElementImpl {
+public class AngelScriptFunctionDeclaration extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptFunctionDeclaration>> {
     public AngelScriptFunctionDeclaration(ASTNode node) {
         super(node);
     }
 
+    public AngelScriptFunctionDeclaration(AngelScriptDeclarationStub<AngelScriptFunctionDeclaration> stub, AngelScriptStubElementType<AngelScriptFunctionDeclaration> type) {
+        super(stub, type);
+    }
+
     public boolean isFuncdef() {
-        return getNode().getElementType() == AngelScriptElements.FUNCDEF_DECLARATION;
+        return getElementType() == AngelScriptElements.FUNCDEF_DECLARATION;
     }
 
     public boolean isImport() {
-        return getNode().getElementType() == AngelScriptElements.IMPORT_DECLARATION;
+        return getElementType() == AngelScriptElements.IMPORT_DECLARATION;
     }
 
     public boolean isDestructor() {
-        return AngelScriptPsiUtil.hasToken(this, AngelScriptTokens.TILDE);
+        AngelScriptDeclarationStub<AngelScriptFunctionDeclaration> stub = getGreenStub();
+        return stub == null ? AngelScriptPsiUtil.hasToken(this, AngelScriptTokens.TILDE) : stub.is(AngelScriptDeclarationStub.DESTRUCTOR);
     }
 
     /**
      * A function without a return type which is not a destructor: {@code Circle(float radius)}.
      */
     public boolean isConstructor() {
-        return getReturnType() == null && !isDestructor();
+        AngelScriptDeclarationStub<AngelScriptFunctionDeclaration> stub = getGreenStub();
+        return stub == null ? getReturnType() == null && !isDestructor() && !isFuncdef() : stub.is(AngelScriptDeclarationStub.CONSTRUCTOR);
     }
 
     public @Nullable AngelScriptType getReturnType() {

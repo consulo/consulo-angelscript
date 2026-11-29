@@ -15,7 +15,9 @@
  */
 package consulo.angelscript.psi;
 
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import org.jspecify.annotations.Nullable;
@@ -28,9 +30,13 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptNamespaceDeclaration extends AngelScriptNamedElementImpl {
+public class AngelScriptNamespaceDeclaration extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptNamespaceDeclaration>> {
     public AngelScriptNamespaceDeclaration(ASTNode node) {
         super(node);
+    }
+
+    public AngelScriptNamespaceDeclaration(AngelScriptDeclarationStub<AngelScriptNamespaceDeclaration> stub, AngelScriptStubElementType<AngelScriptNamespaceDeclaration> type) {
+        super(stub, type);
     }
 
     @Override
@@ -39,9 +45,31 @@ public class AngelScriptNamespaceDeclaration extends AngelScriptNamedElementImpl
     }
 
     /**
+     * {@code b} of {@code namespace a::b}; the stub holds the whole {@code a::b}.
+     */
+    @Override
+    public @Nullable String getName() {
+        AngelScriptDeclarationStub<AngelScriptNamespaceDeclaration> stub = getGreenStub();
+        if (stub == null) {
+            return super.getName();
+        }
+        String path = stub.getName();
+        if (path == null) {
+            return null;
+        }
+        int separator = path.lastIndexOf("::");
+        return separator < 0 ? path : path.substring(separator + 2);
+    }
+
+    /**
      * {@code [a, b]} of {@code namespace a::b}.
      */
     public List<String> getSegments() {
-        return AngelScriptPsiUtil.identifiers(this);
+        AngelScriptDeclarationStub<AngelScriptNamespaceDeclaration> stub = getGreenStub();
+        if (stub == null) {
+            return AngelScriptPsiUtil.identifiers(this);
+        }
+        String path = stub.getName();
+        return path == null || path.isEmpty() ? List.of() : List.of(path.split("::"));
     }
 }

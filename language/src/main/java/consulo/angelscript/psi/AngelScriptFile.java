@@ -18,9 +18,12 @@ package consulo.angelscript.psi;
 import consulo.angelscript.AngelScriptLanguage;
 import consulo.language.file.FileViewProvider;
 import consulo.language.impl.psi.PsiFileBase;
+import consulo.language.psi.PsiElement;
 import consulo.util.dataholder.Key;
 import consulo.virtualFileSystem.fileType.FileType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NavigableMap;
 
 /**
@@ -43,6 +46,22 @@ public class AngelScriptFile extends PsiFileBase {
     @Override
     public FileType getFileType() {
         return getViewProvider().getFileType();
+    }
+
+    /**
+     * The declarations of the file - not of its namespaces - from its stubs while it has no tree.
+     */
+    public List<AngelScriptNamedElement> getDeclarations() {
+        List<AngelScriptNamedElement> declarations = new ArrayList<>();
+        for (PsiElement child : AngelScriptPsiUtil.declarationChildren(this, PsiElement.class)) {
+            if (child instanceof AngelScriptVariableDeclaration variables) {
+                declarations.addAll(variables.getVariables());
+            }
+            else if (child instanceof AngelScriptNamedElement named) {
+                declarations.add(named);
+            }
+        }
+        return declarations;
     }
 
     @Override

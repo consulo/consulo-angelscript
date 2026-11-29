@@ -18,11 +18,12 @@ package consulo.angelscript.parser;
 import consulo.angelscript.AngelScriptLanguage;
 import consulo.angelscript.lexer.AngelScriptLexer;
 import consulo.angelscript.lexer.AngelScriptTokens;
-import consulo.angelscript.psi.AngelScriptElementType;
 import consulo.angelscript.psi.AngelScriptFile;
+import consulo.angelscript.psi.stub.AngelScriptStubElements;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
+import consulo.language.ast.IElementTypeAsPsiFactory;
 import consulo.language.ast.IFileElementType;
 import consulo.language.ast.TokenSet;
 import consulo.language.file.FileViewProvider;
@@ -40,7 +41,7 @@ import consulo.language.version.LanguageVersion;
  */
 @ExtensionImpl
 public class AngelScriptParserDefinition implements ParserDefinition {
-    public static final IFileElementType FILE = new IFileElementType(AngelScriptLanguage.INSTANCE);
+    public static final IFileElementType FILE = AngelScriptStubElements.FILE;
 
     @Override
     public Language getLanguage() {
@@ -74,8 +75,8 @@ public class AngelScriptParserDefinition implements ParserDefinition {
 
     @Override
     public PsiElement createElement(ASTNode node) {
-        if (node.getElementType() instanceof AngelScriptElementType elementType) {
-            return elementType.createElement(node);
+        if (node.getElementType() instanceof IElementTypeAsPsiFactory factory) {
+            return factory.createElement(node);
         }
         throw new IllegalArgumentException("Unknown element type: " + node.getElementType());
     }

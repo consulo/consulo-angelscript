@@ -17,7 +17,10 @@ package consulo.angelscript.psi;
 
 import consulo.angelscript.lexer.AngelScriptTokens;
 import consulo.language.ast.IElementType;
+import consulo.language.impl.psi.PsiFileImpl;
+import consulo.language.impl.psi.stub.StubBasedPsiElementBase;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.stub.StubElement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -96,6 +99,33 @@ public final class AngelScriptPsiUtil {
         for (PsiElement child = element.getFirstChild(); child != null; child = child.getNextSibling()) {
             if (type.isInstance(child)) {
                 result.add(type.cast(child));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The children of a file, a namespace, a class or an enum of class {@code type}: from its stubs while it has no
+     * tree, which an index lookup does not load.
+     */
+    public static <T extends PsiElement> List<T> declarationChildren(PsiElement container, Class<T> type) {
+        StubElement<?> stub = null;
+        if (container instanceof StubBasedPsiElementBase<?> stubBased) {
+            stub = stubBased.getGreenStub();
+        }
+        else if (container instanceof PsiFileImpl file) {
+            // the stub tree of the index, while the file has no tree
+            stub = file.getStub();
+        }
+        if (stub == null) {
+            return children(container, type);
+        }
+
+        List<T> result = new ArrayList<>();
+        for (StubElement<?> child : stub.getChildrenStubs()) {
+            PsiElement psi = child.getPsi();
+            if (type.isInstance(psi)) {
+                result.add(type.cast(psi));
             }
         }
         return result;

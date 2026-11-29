@@ -29,5 +29,6 @@
         <module>language</module>
         <module>plugin</module>
         <module>unreal</module>
+        <module>it</module>
     </modules>
 </project>

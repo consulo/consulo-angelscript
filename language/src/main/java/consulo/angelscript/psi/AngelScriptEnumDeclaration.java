@@ -15,7 +15,9 @@
  */
 package consulo.angelscript.psi;
 
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 
 import java.util.List;
@@ -24,12 +26,16 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptEnumDeclaration extends AngelScriptNamedElementImpl {
+public class AngelScriptEnumDeclaration extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptEnumDeclaration>> {
     public AngelScriptEnumDeclaration(ASTNode node) {
         super(node);
     }
 
+    public AngelScriptEnumDeclaration(AngelScriptDeclarationStub<AngelScriptEnumDeclaration> stub, AngelScriptStubElementType<AngelScriptEnumDeclaration> type) {
+        super(stub, type);
+    }
+
     public List<AngelScriptEnumConstant> getConstants() {
-        return AngelScriptPsiUtil.children(this, AngelScriptEnumConstant.class);
+        return stubOrPsiChildren(AngelScriptEnumConstant.class);
     }
 }

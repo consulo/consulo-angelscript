@@ -17,7 +17,7 @@ package consulo.angelscript.editor.highlight;
 
 import consulo.angelscript.psi.AngelScriptReferenceExpression;
 import consulo.angelscript.psi.AngelScriptTypeReference;
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.AngelScriptNamedElement;
 import consulo.colorScheme.TextAttributesKey;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoHolder;
@@ -39,7 +39,7 @@ public class AngelScriptHighlightVisitor implements HighlightVisitor {
 
     @Override
     public void visit(PsiElement element) {
-        if (element instanceof AngelScriptNamedElementImpl named) {
+        if (element instanceof AngelScriptNamedElement named) {
             PsiElement identifier = named.getNameIdentifier();
             String name = named.getName();
             if (identifier != null && name != null) {

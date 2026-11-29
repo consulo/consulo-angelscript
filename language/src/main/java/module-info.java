@@ -25,6 +25,7 @@ module consulo.angelscript {
     requires consulo.language.impl;
     requires consulo.language.editor.api;
     requires consulo.ide.api;
+    requires consulo.project.ui.view.api;
 
     exports consulo.angelscript;
     exports consulo.angelscript.editor;
@@ -33,12 +34,14 @@ module consulo.angelscript {
     exports consulo.angelscript.editor.highlight;
     exports consulo.angelscript.fileType;
     exports consulo.angelscript.icon;
-    exports consulo.angelscript.index;
     exports consulo.angelscript.lexer;
     exports consulo.angelscript.localize;
     exports consulo.angelscript.navigation;
     exports consulo.angelscript.parser;
+    exports consulo.angelscript.projectView;
     exports consulo.angelscript.psi;
     exports consulo.angelscript.psi.impl;
     exports consulo.angelscript.psi.resolve;
+    exports consulo.angelscript.psi.stub;
+    exports consulo.angelscript.psi.stub.index;
 }

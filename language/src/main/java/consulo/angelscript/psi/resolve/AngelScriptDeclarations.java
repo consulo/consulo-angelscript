@@ -16,7 +16,6 @@
 package consulo.angelscript.psi.resolve;
 
 import consulo.angelscript.fileType.AngelScriptPredefinedFileType;
-import consulo.angelscript.index.AngelScriptDeclarationIndex;
 import consulo.angelscript.psi.AngelScriptClassDeclaration;
 import consulo.angelscript.psi.AngelScriptElements;
 import consulo.angelscript.psi.AngelScriptEnumConstant;
@@ -26,6 +25,7 @@ import consulo.angelscript.psi.AngelScriptFunctionDeclaration;
 import consulo.angelscript.psi.AngelScriptIncludeDirective;
 import consulo.angelscript.psi.AngelScriptNamespaceDeclaration;
 import consulo.angelscript.psi.AngelScriptPsiUtil;
+import consulo.angelscript.psi.stub.index.AngelScriptIndexKeys;
 import consulo.angelscript.psi.AngelScriptTypedefDeclaration;
 import consulo.angelscript.psi.AngelScriptVariable;
 import consulo.angelscript.psi.AngelScriptVariableDeclaration;
@@ -38,7 +38,7 @@ import consulo.language.psi.PsiNamedElement;
 import consulo.language.psi.PsiRecursiveElementWalkingVisitor;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.FileTypeIndex;
-import consulo.language.psi.stub.FileBasedIndex;
+import consulo.language.psi.stub.StubIndex;
 import consulo.language.psi.util.LanguageCachedValueUtil;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.DumbService;
@@ -103,12 +103,12 @@ public final class AngelScriptDeclarations {
             if (!DumbService.isDumb(project)) {
                 String prefix = path + "#";
                 Set<String> keys = new LinkedHashSet<>();
-                FileBasedIndex.getInstance().processAllKeys(AngelScriptDeclarationIndex.NAME, key -> {
+                StubIndex.getInstance().processAllKeys(AngelScriptIndexKeys.DECLARATION, project, key -> {
                     if (key.startsWith(prefix)) {
                         keys.add(key);
                     }
                     return true;
-                }, project);
+                });
                 searched.addAll(indexedFiles(project, keys));
             }
         }
@@ -134,21 +134,23 @@ public final class AngelScriptDeclarations {
     }
 
     /**
-     * The files of {@code project} declaring any of {@code keys}.
+     * The files of {@code project} declaring any of {@code keys}, by the stub index.
      */
     public static List<AngelScriptFile> indexedFiles(Project project, Set<String> keys) {
         if (keys.isEmpty() || DumbService.isDumb(project)) {
             return List.of();
         }
-        List<AngelScriptFile> files = new ArrayList<>();
-        PsiManager manager = PsiManager.getInstance(project);
-        FileBasedIndex.getInstance().getFilesWithKey(AngelScriptDeclarationIndex.NAME, keys, virtualFile -> {
-            if (manager.findFile(virtualFile) instanceof AngelScriptFile file) {
-                files.add(file);
-            }
-            return true;
-        }, GlobalSearchScope.allScope(project));
-        return files;
+        Set<AngelScriptFile> files = new LinkedHashSet<>();
+        GlobalSearchScope scope = GlobalSearchScope.allScope(project);
+        for (String key : keys) {
+            StubIndex.getInstance().processElements(AngelScriptIndexKeys.DECLARATION, key, project, scope, PsiElement.class, element -> {
+                if (element.getContainingFile() instanceof AngelScriptFile file) {
+                    files.add(file);
+                }
+                return true;
+            });
+        }
+        return List.copyOf(files);
     }
 
     /**
@@ -156,37 +158,6 @@ public final class AngelScriptDeclarations {
      */
     public static List<PsiElement> findInFile(AngelScriptFile file, String path, String name) {
         return declarationsOf(file).getOrDefault(key(path, name), List.of());
-    }
-
-    /**
-     * The keys of the declarations of {@code file}, which the index stores.
-     */
-    public static Set<String> keysOf(AngelScriptFile file) {
-        return declarationsOf(file).keySet();
-    }
-
-    /**
-     * The declarations of {@code file} named {@code name}, in any namespace.
-     */
-    public static List<PsiElement> findNamed(AngelScriptFile file, String name) {
-        List<PsiElement> result = new ArrayList<>();
-        for (Map.Entry<String, List<PsiElement>> entry : declarationsOf(file).entrySet()) {
-            if (nameOf(entry.getKey()).equals(name)) {
-                for (PsiElement element : entry.getValue()) {
-                    if (!result.contains(element)) {
-                        result.add(element);
-                    }
-                }
-            }
-        }
-        return result;
-    }
-
-    /**
-     * The declarations of {@code file} under {@code key}.
-     */
-    public static List<PsiElement> findByKey(AngelScriptFile file, String key) {
-        return declarationsOf(file).getOrDefault(key, List.of());
     }
 
     /**
@@ -222,6 +193,24 @@ public final class AngelScriptDeclarations {
         for (PsiElement parent = place.getParent(); parent != null && !(parent instanceof PsiFile); parent = parent.getParent()) {
             if (parent instanceof AngelScriptNamespaceDeclaration namespace) {
                 segments.addAll(0, namespace.getSegments());
+            }
+        }
+        return String.join("::", segments);
+    }
+
+    /**
+     * Where {@code declaration} is declared, for its presentation: the namespaces, classes and enums around it -
+     * {@code geo::Point} - read through the parents of the stubs, without the tree.
+     */
+    public static String containerName(PsiElement declaration) {
+        List<String> segments = new ArrayList<>();
+        for (PsiElement parent = declaration.getParent(); parent != null && !(parent instanceof PsiFile); parent = parent.getParent()) {
+            if (parent instanceof AngelScriptNamespaceDeclaration namespace) {
+                segments.addAll(0, namespace.getSegments());
+            }
+            else if ((parent instanceof AngelScriptClassDeclaration || parent instanceof AngelScriptEnumDeclaration)
+                && parent instanceof PsiNamedElement named && named.getName() != null) {
+                segments.add(0, named.getName());
             }
         }
         return String.join("::", segments);
@@ -290,7 +279,8 @@ public final class AngelScriptDeclarations {
     }
 
     private static void collect(PsiElement container, String path, Map<String, List<PsiElement>> declarations) {
-        for (PsiElement child = container.getFirstChild(); child != null; child = child.getNextSibling()) {
+        // from the stubs while the file has no tree
+        for (PsiElement child : AngelScriptPsiUtil.declarationChildren(container, PsiElement.class)) {
             if (child instanceof AngelScriptNamespaceDeclaration namespace) {
                 String inner = path;
                 for (String segment : namespace.getSegments()) {

@@ -15,6 +15,7 @@
  */
 package consulo.angelscript.psi;
 
+import consulo.angelscript.psi.stub.AngelScriptStubElements;
 import consulo.language.ast.IElementType;
 
 /**
@@ -28,35 +29,35 @@ public interface AngelScriptElements {
     /**
      * {@code namespace a::b { ... }}
      */
-    IElementType NAMESPACE_DECLARATION = new AngelScriptElementType("NAMESPACE_DECLARATION", AngelScriptNamespaceDeclaration::new);
+    IElementType NAMESPACE_DECLARATION = AngelScriptStubElements.NAMESPACE_DECLARATION;
     /**
      * {@code class A : B, I { ... }}, and {@code mixin class}
      */
-    IElementType CLASS_DECLARATION = new AngelScriptElementType("CLASS_DECLARATION", AngelScriptClassDeclaration::new);
+    IElementType CLASS_DECLARATION = AngelScriptStubElements.CLASS_DECLARATION;
     /**
      * {@code interface I : J { ... }}
      */
-    IElementType INTERFACE_DECLARATION = new AngelScriptElementType("INTERFACE_DECLARATION", AngelScriptClassDeclaration::new);
+    IElementType INTERFACE_DECLARATION = AngelScriptStubElements.INTERFACE_DECLARATION;
     /**
      * {@code enum E : uint8 { A, B = 2 }}
      */
-    IElementType ENUM_DECLARATION = new AngelScriptElementType("ENUM_DECLARATION", AngelScriptEnumDeclaration::new);
+    IElementType ENUM_DECLARATION = AngelScriptStubElements.ENUM_DECLARATION;
     /**
      * {@code B = 2} of an enum
      */
-    IElementType ENUM_CONSTANT = new AngelScriptElementType("ENUM_CONSTANT", AngelScriptEnumConstant::new);
+    IElementType ENUM_CONSTANT = AngelScriptStubElements.ENUM_CONSTANT;
     /**
      * {@code funcdef void Callback(int);}
      */
-    IElementType FUNCDEF_DECLARATION = new AngelScriptElementType("FUNCDEF_DECLARATION", AngelScriptFunctionDeclaration::new);
+    IElementType FUNCDEF_DECLARATION = AngelScriptStubElements.FUNCDEF_DECLARATION;
     /**
      * {@code typedef float real;}
      */
-    IElementType TYPEDEF_DECLARATION = new AngelScriptElementType("TYPEDEF_DECLARATION", AngelScriptTypedefDeclaration::new);
+    IElementType TYPEDEF_DECLARATION = AngelScriptStubElements.TYPEDEF_DECLARATION;
     /**
      * {@code import void f() from "module";}
      */
-    IElementType IMPORT_DECLARATION = new AngelScriptElementType("IMPORT_DECLARATION", AngelScriptFunctionDeclaration::new);
+    IElementType IMPORT_DECLARATION = AngelScriptStubElements.IMPORT_DECLARATION;
     /**
      * {@code using namespace a::b;}
      */
@@ -64,19 +65,19 @@ public interface AngelScriptElements {
     /**
      * a function, method, constructor or destructor, with a body or without
      */
-    IElementType FUNCTION_DECLARATION = new AngelScriptElementType("FUNCTION_DECLARATION", AngelScriptFunctionDeclaration::new);
+    IElementType FUNCTION_DECLARATION = AngelScriptStubElements.FUNCTION_DECLARATION;
     /**
      * {@code const int a = 1, b;} - a global, a member or a local
      */
-    IElementType VARIABLE_DECLARATION = new AngelScriptElementType("VARIABLE_DECLARATION", AngelScriptVariableDeclaration::new);
+    IElementType VARIABLE_DECLARATION = AngelScriptStubElements.VARIABLE_DECLARATION;
     /**
      * one name of a variable declaration, with its initializer
      */
-    IElementType VARIABLE = new AngelScriptElementType("VARIABLE", AngelScriptVariable::new);
+    IElementType VARIABLE = AngelScriptStubElements.VARIABLE;
     /**
      * {@code int Length { get const { ... } set { ... } }}
      */
-    IElementType VIRTUAL_PROPERTY = new AngelScriptElementType("VIRTUAL_PROPERTY", AngelScriptVirtualProperty::new);
+    IElementType VIRTUAL_PROPERTY = AngelScriptStubElements.VIRTUAL_PROPERTY;
     /**
      * the {@code get} or {@code set} of a virtual property
      */

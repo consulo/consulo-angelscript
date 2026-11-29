@@ -16,7 +16,9 @@
 package consulo.angelscript.psi;
 
 import consulo.angelscript.lexer.AngelScriptTokens;
-import consulo.angelscript.psi.impl.AngelScriptNamedElementImpl;
+import consulo.angelscript.psi.impl.AngelScriptStubNamedElementImpl;
+import consulo.angelscript.psi.stub.AngelScriptDeclarationStub;
+import consulo.angelscript.psi.stub.AngelScriptStubElementType;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 
@@ -29,20 +31,25 @@ import java.util.List;
  * @author VISTALL
  * @since 2026-11-22
  */
-public class AngelScriptClassDeclaration extends AngelScriptNamedElementImpl {
+public class AngelScriptClassDeclaration extends AngelScriptStubNamedElementImpl<AngelScriptDeclarationStub<AngelScriptClassDeclaration>> {
     public AngelScriptClassDeclaration(ASTNode node) {
         super(node);
     }
 
+    public AngelScriptClassDeclaration(AngelScriptDeclarationStub<AngelScriptClassDeclaration> stub, AngelScriptStubElementType<AngelScriptClassDeclaration> type) {
+        super(stub, type);
+    }
+
     public boolean isInterface() {
-        return getNode().getElementType() == AngelScriptElements.INTERFACE_DECLARATION;
+        return getElementType() == AngelScriptElements.INTERFACE_DECLARATION;
     }
 
     /**
      * {@code struct FData} of Hazelight's Angelscript, a value type.
      */
     public boolean isStruct() {
-        return AngelScriptPsiUtil.hasToken(this, AngelScriptTokens.STRUCT_KEYWORD);
+        AngelScriptDeclarationStub<AngelScriptClassDeclaration> stub = getGreenStub();
+        return stub == null ? AngelScriptPsiUtil.hasToken(this, AngelScriptTokens.STRUCT_KEYWORD) : stub.is(AngelScriptDeclarationStub.STRUCT);
     }
 
     /**
@@ -66,7 +73,7 @@ public class AngelScriptClassDeclaration extends AngelScriptNamedElementImpl {
      */
     public List<PsiElement> getMembers() {
         List<PsiElement> members = new ArrayList<>();
-        for (PsiElement child = getFirstChild(); child != null; child = child.getNextSibling()) {
+        for (PsiElement child : stubOrPsiChildren(PsiElement.class)) {
             if (child instanceof AngelScriptVariableDeclaration declaration) {
                 members.addAll(declaration.getVariables());
             }
