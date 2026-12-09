@@ -17,8 +17,6 @@ package consulo.angelscript.navigation;
 
 import consulo.angelscript.psi.stub.index.AngelScriptIndexKeys;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
-import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoSymbolContributor;
 import consulo.language.psi.PsiNamedElement;
@@ -26,7 +24,10 @@ import consulo.language.psi.search.FindSymbolParameters;
 import consulo.language.psi.stub.IdFilter;
 import consulo.language.psi.stub.StubIndex;
 import consulo.navigation.NavigationItem;
+import consulo.project.content.scope.ProjectAwareSearchScope;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * Functions, methods, variables, fields, virtual properties and enum constants, by the stub index of symbol names.
@@ -37,13 +38,20 @@ import org.jspecify.annotations.Nullable;
 @ExtensionImpl
 public class AngelScriptGotoSymbolContributor implements GotoSymbolContributor {
     @Override
-    public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
         StubIndex.getInstance().processAllKeys(AngelScriptIndexKeys.SYMBOL_NAME, processor, (ProjectAwareSearchScope) scope, filter);
     }
 
     @Override
-    public void processElementsWithName(String name, Processor<NavigationItem> processor, FindSymbolParameters parameters) {
-        StubIndex.getInstance().processElements(AngelScriptIndexKeys.SYMBOL_NAME, name, parameters.getProject(), parameters.getSearchScope(),
-            parameters.getIdFilter(), PsiNamedElement.class, element -> !(element instanceof NavigationItem item) || processor.process(item));
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
+        StubIndex.getInstance().processElements(
+            AngelScriptIndexKeys.SYMBOL_NAME,
+            name,
+            parameters.getProject(),
+            parameters.getSearchScope(),
+            parameters.getIdFilter(),
+            PsiNamedElement.class,
+            element -> !(element instanceof NavigationItem item) || processor.test(item)
+        );
     }
 }
