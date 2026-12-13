@@ -1,0 +1,32 @@
+configuration.type.name:
+  text: Unreal Angelscript
+configuration.type.description:
+  text: Attach to the Angelscript debug server of a running Unreal editor
+fragment.debug.server:
+  text: Debug server
+label.host:
+  text: 'Host:'
+label.port:
+  text: 'Port:'
+error.empty.host:
+  text: Host is empty
+error.bad.port:
+  text: Port must be between 1 and 65535
+console.connecting:
+  text: Connecting to the Unreal editor at {0}:{1}...
+console.connected:
+  text: Connected
+console.cannot.connect:
+  text: 'Cannot connect to the Unreal editor at {0}:{1}: {2}'
+console.disconnected:
+  text: Disconnected from the Unreal editor
+breakpoint.no.code:
+  text: No code at this line
+cannot.evaluate:
+  text: Cannot evaluate ''{0}''
+thread.name:
+  text: Unreal Editor
+scope.this:
+  text: this
+scope.globals:
+  text: Globals

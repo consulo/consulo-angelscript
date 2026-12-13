@@ -26,8 +26,10 @@ module consulo.angelscript {
     requires consulo.language.editor.api;
     requires consulo.ide.api;
     requires consulo.project.ui.view.api;
+    requires consulo.execution.debug.api;
 
     exports consulo.angelscript;
+    exports consulo.angelscript.debugger;
     exports consulo.angelscript.editor;
     exports consulo.angelscript.editor.completion;
     exports consulo.angelscript.editor.findUsage;

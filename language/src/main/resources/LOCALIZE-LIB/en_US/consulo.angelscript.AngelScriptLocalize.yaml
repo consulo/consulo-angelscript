@@ -76,6 +76,8 @@ parser.expected.type:
   text: Type expected
 parser.expected.expression:
   text: Expression expected
+parser.expected.end.of.expression:
+  text: End of expression expected
 parser.expected.statement:
   text: Statement expected
 parser.expected.declaration:
@@ -114,3 +116,5 @@ kind.field:
   text: field
 kind.global.variable:
   text: global variable
+angelscript.line.breakpoints.title:
+  text: AngelScript Line Breakpoints

@@ -29,6 +29,7 @@
         <module>language</module>
         <module>plugin</module>
         <module>unreal</module>
+        <module>unreal-debugger</module>
         <module>it</module>
     </modules>
 </project>

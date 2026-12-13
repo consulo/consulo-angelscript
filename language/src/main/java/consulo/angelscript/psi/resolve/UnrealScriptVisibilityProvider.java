@@ -18,6 +18,7 @@ package consulo.angelscript.psi.resolve;
 import consulo.angelscript.psi.AngelScriptFile;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The layout of Hazelight's Angelscript for Unreal Engine: the scripts of a project or a plugin are under a
@@ -31,12 +32,25 @@ public class UnrealScriptVisibilityProvider implements AngelScriptVisibilityProv
     @Override
     public boolean seesAllScripts(AngelScriptFile file) {
         VirtualFile virtualFile = file.getOriginalFile().getVirtualFile();
-        for (VirtualFile directory = virtualFile == null ? null : virtualFile.getParent(); directory != null; directory = directory.getParent()) {
-            if (directory.getName().equals("Script") && directory.getParent() != null && hasDescriptor(directory.getParent())) {
-                return true;
+        return virtualFile != null && findScriptRoot(virtualFile) != null;
+    }
+
+    /**
+     * The {@code Script} directory {@code file} is under, beside a {@code .uproject} or a {@code .uplugin} - the root the
+     * engine names its script modules from: {@code Script/Ships/Ship.as} is the module {@code Ships.Ship}.
+     */
+    public static @Nullable VirtualFile findScriptRoot(VirtualFile file) {
+        for (VirtualFile directory = file.getParent(); directory != null; directory = directory.getParent()) {
+            if (isScriptRoot(directory)) {
+                return directory;
             }
         }
-        return false;
+        return null;
+    }
+
+    public static boolean isScriptRoot(VirtualFile directory) {
+        VirtualFile parent = directory.getParent();
+        return directory.isDirectory() && directory.getName().equals("Script") && parent != null && hasDescriptor(parent);
     }
 
     private static boolean hasDescriptor(VirtualFile directory) {
