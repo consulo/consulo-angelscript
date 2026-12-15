@@ -107,15 +107,18 @@ final class AngelscriptBindScanner {
                     add(name, UnrealScriptEntry.Kind.TYPE, "class " + declared, myTokens.offset(open + 1));
                 }
             }
-            else if (call.equals("FNamespace") && myTokens.is(i + 4, CPsiTokens.LPARENTH) && myTokens.is(i + 5, CPsiTokens.STRING_LITERAL)) {
-                namespaces.push(new Namespace(unquote(myTokens.text(i + 5)), depth));
+            else if (call.equals("FNamespace") && myTokens.is(i + 4, CPsiTokens.LPARENTH)) {
+                namespaces.push(new Namespace(namespaceName(i + 4), depth));
             }
             else if ((call.equals("BindGlobalFunction") || call.equals("BindGlobalVariable") || call.equals("BindGlobalGenericFunction"))
                 && myTokens.is(i + 3, CPsiTokens.LPARENTH) && myTokens.is(i + 4, CPsiTokens.STRING_LITERAL)) {
                 String declaration = declaration(literal(i + 4));
                 int offset = myTokens.offset(i + 4);
                 if (!namespaces.isEmpty()) {
-                    add(namespaces.peek().name(), UnrealScriptEntry.Kind.NAMESPACE_MEMBER, declaration, offset);
+                    String namespace = namespaces.peek().name();
+                    if (!namespace.isEmpty()) {
+                        add(namespace, UnrealScriptEntry.Kind.NAMESPACE_MEMBER, declaration, offset);
+                    }
                 }
                 else {
                     String name = declaredName(declaration);
@@ -125,6 +128,20 @@ final class AngelscriptBindScanner {
                 }
             }
         }
+    }
+
+    /**
+     * The name of {@code FNamespace ns(...)} with its {@code (} at {@code open}: the first string in it - of
+     * {@code ns(Setting ? "Math" : "FMath")}, the default one. Empty for a name made at run time, {@code ns(ClassName)}.
+     */
+    private String namespaceName(int open) {
+        int close = myTokens.skipBalanced(open);
+        for (int i = open + 1; i < close; i++) {
+            if (myTokens.is(i, CPsiTokens.STRING_LITERAL)) {
+                return unquote(myTokens.text(i));
+            }
+        }
+        return "";
     }
 
     /**

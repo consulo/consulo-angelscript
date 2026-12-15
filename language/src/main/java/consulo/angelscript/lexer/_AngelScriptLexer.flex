@@ -217,6 +217,8 @@ n{STRING_LITERAL} { return AngelScriptTokens.NAME_LITERAL; }
 "enum" { return AngelScriptTokens.ENUM_KEYWORD; }
 "false" { return AngelScriptTokens.FALSE_KEYWORD; }
 "float" { return AngelScriptTokens.FLOAT_KEYWORD; }
+"float32" { return AngelScriptTokens.FLOAT32_KEYWORD; }
+"float64" { return AngelScriptTokens.FLOAT64_KEYWORD; }
 "for" { return AngelScriptTokens.FOR_KEYWORD; }
 "foreach" { return AngelScriptTokens.FOREACH_KEYWORD; }
 "funcdef" { return AngelScriptTokens.FUNCDEF_KEYWORD; }
@@ -235,6 +237,7 @@ n{STRING_LITERAL} { return AngelScriptTokens.NAME_LITERAL; }
 "namespace" { return AngelScriptTokens.NAMESPACE_KEYWORD; }
 "not" { return AngelScriptTokens.NOT_KEYWORD; }
 "null" { return AngelScriptTokens.NULL_KEYWORD; }
+"nullptr" { return AngelScriptTokens.NULLPTR_KEYWORD; }
 "or" { return AngelScriptTokens.OR_KEYWORD; }
 "out" { return AngelScriptTokens.OUT_KEYWORD; }
 "private" { return AngelScriptTokens.PRIVATE_KEYWORD; }

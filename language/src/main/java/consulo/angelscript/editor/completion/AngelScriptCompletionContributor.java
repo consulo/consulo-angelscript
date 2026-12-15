@@ -60,10 +60,10 @@ import java.util.Set;
 @ExtensionImpl
 public class AngelScriptCompletionContributor extends CompletionContributor {
     private static final List<String> TYPE_KEYWORDS = List.of(
-        "void", "bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float", "double", "auto",
+        "void", "bool", "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float", "float32", "float64", "double", "auto",
         "const"
     );
-    private static final List<String> EXPRESSION_KEYWORDS = List.of("this", "super", "null", "true", "false", "cast", "function", "not");
+    private static final List<String> EXPRESSION_KEYWORDS = List.of("this", "super", "null", "nullptr", "true", "false", "cast", "function", "not");
     private static final List<String> STATEMENT_KEYWORDS = List.of(
         "if", "else", "for", "foreach", "while", "do", "return", "break", "continue", "switch", "case", "default", "try", "catch", "using"
     );

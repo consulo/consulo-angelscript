@@ -43,6 +43,8 @@ public class AngelScriptTypeParsing extends AngelScriptParsingBase {
         UINT32_KEYWORD,
         UINT64_KEYWORD,
         FLOAT_KEYWORD,
+        FLOAT32_KEYWORD,
+        FLOAT64_KEYWORD,
         DOUBLE_KEYWORD,
         AUTO_KEYWORD
     );

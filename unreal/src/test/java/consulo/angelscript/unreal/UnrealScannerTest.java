@@ -141,6 +141,32 @@ public class UnrealScannerTest {
     }
 
     @Test
+    public void testTemplateBindsAndComputedNamespaces() {
+        assertEntries(AngelscriptBindScanner.scan("""
+                AS_FORCE_LINK const FAngelscriptBinds::FBind Bind_FMath([]
+                {
+                    FAngelscriptBinds::FNamespace ns(
+                        (UAngelscriptSettings::Get().MathNamespace == EAngelscriptMathNamespace::Math)
+                        ? "Math": "FMath"
+                    );
+                    FAngelscriptBinds::BindGlobalFunction("float64 Max(float64 A, float64 B) no_discard", &Max);
+                });
+                AS_FORCE_LINK const FAngelscriptBinds::FBind Bind_TArray([]
+                {
+                    auto TArray_ = FAngelscriptBinds::ValueClass<FScriptArray>("TArray<class T>", Flags);
+                    TArray_.Method("void Add(const T&in Value)", FUNC_NOJIT(FArrayOperations::Add));
+                    {
+                        FAngelscriptBinds::FNamespace ns(ClassName);
+                        FAngelscriptBinds::BindGlobalFunction("void StaticClass()", &StaticClass);
+                    }
+                });
+                """),
+            "Math NAMESPACE_MEMBER float64 Max(float64 A, float64 B);",
+            "TArray TYPE class TArray<class T>",
+            "TArray MEMBER void Add(const T&in Value);");
+    }
+
+    @Test
     public void testNamespaces() {
         assertEquals("System", UnrealScriptNames.namespaceOf("UKismetSystemLibrary"));
         assertEquals("Gameplay", UnrealScriptNames.namespaceOf("UGameplayStatics"));

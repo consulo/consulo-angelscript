@@ -54,7 +54,7 @@ public class AngelScriptExpressionParsing extends AngelScriptParsingBase {
         AT
     );
 
-    private static final TokenSet LITERALS = TokenSet.orSet(NUMBERS, TokenSet.create(TRUE_KEYWORD, FALSE_KEYWORD, NULL_KEYWORD, VOID_KEYWORD));
+    private static final TokenSet LITERALS = TokenSet.orSet(NUMBERS, TokenSet.create(TRUE_KEYWORD, FALSE_KEYWORD, NULL_KEYWORD, NULLPTR_KEYWORD, VOID_KEYWORD));
 
     // the levels of the binary operators, the loosest first
     private static final int OR_LEVEL = 0;

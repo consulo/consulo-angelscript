@@ -68,6 +68,8 @@ public interface AngelScriptTokens {
     IElementType ENUM_KEYWORD = new AngelScriptTokenType("ENUM_KEYWORD");
     IElementType FALSE_KEYWORD = new AngelScriptTokenType("FALSE_KEYWORD");
     IElementType FLOAT_KEYWORD = new AngelScriptTokenType("FLOAT_KEYWORD");
+    IElementType FLOAT32_KEYWORD = new AngelScriptTokenType("FLOAT32_KEYWORD");
+    IElementType FLOAT64_KEYWORD = new AngelScriptTokenType("FLOAT64_KEYWORD");
     IElementType FOR_KEYWORD = new AngelScriptTokenType("FOR_KEYWORD");
     IElementType FOREACH_KEYWORD = new AngelScriptTokenType("FOREACH_KEYWORD");
     IElementType FUNCDEF_KEYWORD = new AngelScriptTokenType("FUNCDEF_KEYWORD");
@@ -86,6 +88,7 @@ public interface AngelScriptTokens {
     IElementType NAMESPACE_KEYWORD = new AngelScriptTokenType("NAMESPACE_KEYWORD");
     IElementType NOT_KEYWORD = new AngelScriptTokenType("NOT_KEYWORD");
     IElementType NULL_KEYWORD = new AngelScriptTokenType("NULL_KEYWORD");
+    IElementType NULLPTR_KEYWORD = new AngelScriptTokenType("NULLPTR_KEYWORD");
     IElementType OR_KEYWORD = new AngelScriptTokenType("OR_KEYWORD");
     IElementType OUT_KEYWORD = new AngelScriptTokenType("OUT_KEYWORD");
     IElementType PRIVATE_KEYWORD = new AngelScriptTokenType("PRIVATE_KEYWORD");
@@ -199,6 +202,8 @@ public interface AngelScriptTokens {
         ENUM_KEYWORD,
         FALSE_KEYWORD,
         FLOAT_KEYWORD,
+        FLOAT32_KEYWORD,
+        FLOAT64_KEYWORD,
         FOR_KEYWORD,
         FOREACH_KEYWORD,
         FUNCDEF_KEYWORD,
@@ -217,6 +222,7 @@ public interface AngelScriptTokens {
         NAMESPACE_KEYWORD,
         NOT_KEYWORD,
         NULL_KEYWORD,
+        NULLPTR_KEYWORD,
         OR_KEYWORD,
         OUT_KEYWORD,
         PRIVATE_KEYWORD,
