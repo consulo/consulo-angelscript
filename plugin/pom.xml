@@ -53,6 +53,7 @@
                     </packaging>
                     <dependencies>
                         <dependency>consulo.cpp</dependency>
+                        <dependency>consulo.unreal</dependency>
                     </dependencies>
                 </configuration>
                 <executions>

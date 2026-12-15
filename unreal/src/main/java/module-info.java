@@ -23,6 +23,7 @@ import org.jspecify.annotations.NullMarked;
 module consulo.angelscript.unreal {
     requires consulo.angelscript;
     requires consulo.cpp.api;
+    requires consulo.unreal.base;
     requires consulo.language.api;
     requires consulo.language.impl;
 

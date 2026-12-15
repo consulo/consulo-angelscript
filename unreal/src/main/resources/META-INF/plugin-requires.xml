@@ -1,5 +1,6 @@
 <consulo-plugin-requires>
     <plugins>
         <plugin>consulo.cpp</plugin>
+        <plugin>consulo.unreal</plugin>
     </plugins>
 </consulo-plugin-requires>
