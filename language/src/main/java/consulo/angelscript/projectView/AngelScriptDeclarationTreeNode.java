@@ -15,6 +15,11 @@
  */
 package consulo.angelscript.projectView;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.angelscript.psi.AngelScriptClassDeclaration;
 import consulo.angelscript.psi.AngelScriptEnumDeclaration;
 import consulo.angelscript.psi.AngelScriptNamedElement;
@@ -86,15 +91,14 @@ public class AngelScriptDeclarationTreeNode extends ProjectViewNode<AngelScriptN
     }
 
     @Override
-    public boolean canNavigate() {
-        return getValue() instanceof Navigatable navigatable && navigatable.canNavigate();
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return getValue() instanceof Navigatable navigatable ? navigatable.navigateAsync() : Navigatable.noNavigation();
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        if (getValue() instanceof Navigatable navigatable) {
-            navigatable.navigate(requestFocus);
-        }
+    @RequiredReadAction
+    public NavigateOptions calcNavigateOptions() {
+        return getValue() instanceof Navigatable navigatable ? navigatable.calcNavigateOptions() : NavigateOptions.NONE;
     }
 
     @Override
