@@ -19,12 +19,11 @@ import consulo.angelscript.psi.AngelScriptElements;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.document.Document;
 import consulo.document.FileDocumentManager;
+import consulo.execution.debug.XDebuggerUtil;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiComment;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.project.Project;
 import consulo.virtualFileSystem.VirtualFile;
@@ -46,26 +45,15 @@ public final class AngelScriptBreakpointLines {
         if (document == null || line < 0 || line >= document.getLineCount()) {
             return false;
         }
-        PsiFile file = PsiManager.getInstance(project).findFile(virtualFile);
-        if (file == null) {
-            return false;
-        }
-        PsiDocumentManager documentManager = PsiDocumentManager.getInstance(project);
-        if (documentManager.isUncommited(document)) {
-            documentManager.commitDocument(document);
-        }
-        int end = document.getLineEndOffset(line);
-        for (int offset = document.getLineStartOffset(line); offset < end; ) {
-            PsiElement leaf = file.findElementAt(offset);
-            if (leaf == null) {
+        boolean[] result = new boolean[1];
+        XDebuggerUtil.getInstance().iterateLine(project, document, line, leaf -> {
+            if (!(leaf instanceof PsiWhiteSpace) && !(leaf instanceof PsiComment) && isInCode(leaf)) {
+                result[0] = true;
                 return false;
             }
-            if (!(leaf instanceof PsiWhiteSpace) && !(leaf instanceof PsiComment) && isInCode(leaf)) {
-                return true;
-            }
-            offset = Math.max(offset + 1, leaf.getTextRange().getEndOffset());
-        }
-        return false;
+            return true;
+        });
+        return result[0];
     }
 
     private static boolean isInCode(PsiElement leaf) {
