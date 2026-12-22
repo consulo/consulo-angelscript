@@ -46,6 +46,7 @@ class AScoringActor : AActor
         Log(f"Town map: {CurrentTown.IsEmpty() ? "(world)" : CurrentTown} -> {Points :03d} {Points =}");
 
         TMap<FName, int> Scores;
+        AActor Owner = Cast<AActor>(GetOwner());
         int& Entry = Scores.FindOrAdd(n"Player");
         Entry += Points;
     }

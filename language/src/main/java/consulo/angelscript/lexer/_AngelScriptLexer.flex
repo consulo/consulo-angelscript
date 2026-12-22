@@ -206,6 +206,7 @@ n{STRING_LITERAL} { return AngelScriptTokens.NAME_LITERAL; }
 "break" { return AngelScriptTokens.BREAK_KEYWORD; }
 "case" { return AngelScriptTokens.CASE_KEYWORD; }
 "cast" { return AngelScriptTokens.CAST_KEYWORD; }
+"Cast" { return AngelScriptTokens.CAST_KEYWORD; }
 "catch" { return AngelScriptTokens.CATCH_KEYWORD; }
 "class" { return AngelScriptTokens.CLASS_KEYWORD; }
 "const" { return AngelScriptTokens.CONST_KEYWORD; }
