@@ -33,11 +33,13 @@ import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiNamedElement;
+import consulo.language.psi.util.PsiTreeUtil;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The color of a name by what it declares or resolves to, as Java and C# color theirs: a class or a struct as a
- * class, an enum constant or a constant as a static field, a field, a method, a local, a parameter.
+ * class, an enum constant or a constant as a static field, a field, a method, a local, a parameter; a function or a
+ * variable of a namespace as a static one.
  *
  * @author VISTALL
  * @since 2026-11-24
@@ -80,7 +82,10 @@ final class AngelScriptSemanticHighlighting {
             if (!name.equals(property.getName())) {
                 return AngelScriptSyntaxHighlighter.PARAMETER;
             }
-            return isMember(property) ? AngelScriptSyntaxHighlighter.PROPERTY : AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE;
+            if (isMember(property)) {
+                return AngelScriptSyntaxHighlighter.PROPERTY;
+            }
+            return isInNamespace(property) ? AngelScriptSyntaxHighlighter.STATIC_FIELD : AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE;
         }
         if (target instanceof AngelScriptFunctionDeclaration function) {
             if (function.isFuncdef()) {
@@ -92,6 +97,10 @@ final class AngelScriptSemanticHighlighting {
             if (isMember(function)) {
                 // Length of get_Length, an accessor read as a property
                 return name.equals(function.getName()) ? AngelScriptSyntaxHighlighter.METHOD : AngelScriptSyntaxHighlighter.PROPERTY;
+            }
+            if (isInNamespace(function)) {
+                // Gameplay::GetPlayerController, a static function of Unreal Engine or of a script namespace
+                return AngelScriptSyntaxHighlighter.STATIC_METHOD;
             }
             return declaration ? AngelScriptSyntaxHighlighter.FUNCTION_DECLARATION : AngelScriptSyntaxHighlighter.FUNCTION_CALL;
         }
@@ -115,7 +124,7 @@ final class AngelScriptSemanticHighlighting {
             && (AngelScriptPsiUtil.hasModifier(declaration, AngelScriptTokens.CONST_KEYWORD) || isConstType(declaration))) {
             return AngelScriptSyntaxHighlighter.CONSTANT;
         }
-        return AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE;
+        return isInNamespace(variable) ? AngelScriptSyntaxHighlighter.STATIC_FIELD : AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE;
     }
 
     /**
@@ -125,6 +134,13 @@ final class AngelScriptSemanticHighlighting {
         PsiElement type = AngelScriptPsiUtil.child(declaration, AngelScriptElements.TYPE);
         PsiElement first = type == null ? null : type.getFirstChild();
         return first != null && first.getNode().getElementType() == AngelScriptTokens.CONST_KEYWORD;
+    }
+
+    /**
+     * A function or a variable of a namespace, outside any class - what Java calls static.
+     */
+    private static boolean isInNamespace(PsiElement element) {
+        return PsiTreeUtil.getParentOfType(element, AngelScriptNamespaceDeclaration.class, AngelScriptClassDeclaration.class) instanceof AngelScriptNamespaceDeclaration;
     }
 
     private static boolean isMember(PsiNamedElement element) {

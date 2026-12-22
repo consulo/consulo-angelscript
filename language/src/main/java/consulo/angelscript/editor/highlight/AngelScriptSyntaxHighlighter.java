@@ -83,6 +83,8 @@ public class AngelScriptSyntaxHighlighter extends SyntaxHighlighterBase {
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.NAMESPACE", DefaultLanguageHighlighterColors.CLASS_REFERENCE);
     public static final TextAttributesKey CONSTANT =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.CONSTANT", DefaultLanguageHighlighterColors.STATIC_FIELD);
+    public static final TextAttributesKey STATIC_FIELD =
+        TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.STATIC_FIELD", DefaultLanguageHighlighterColors.STATIC_FIELD);
     public static final TextAttributesKey FIELD =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.FIELD", DefaultLanguageHighlighterColors.INSTANCE_FIELD);
     public static final TextAttributesKey PROPERTY =
@@ -95,6 +97,8 @@ public class AngelScriptSyntaxHighlighter extends SyntaxHighlighterBase {
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.PARAMETER", DefaultLanguageHighlighterColors.PARAMETER);
     public static final TextAttributesKey METHOD =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.METHOD", DefaultLanguageHighlighterColors.INSTANCE_METHOD);
+    public static final TextAttributesKey STATIC_METHOD =
+        TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.STATIC_METHOD", DefaultLanguageHighlighterColors.STATIC_METHOD);
     public static final TextAttributesKey FUNCTION_DECLARATION =
         TextAttributesKey.createTextAttributesKey("ANGELSCRIPT.FUNCTION_DECLARATION", DefaultLanguageHighlighterColors.FUNCTION_DECLARATION);
     public static final TextAttributesKey FUNCTION_CALL =

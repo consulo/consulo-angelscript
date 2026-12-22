@@ -47,12 +47,14 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
         new AttributesDescriptor(AngelScriptLocalize.colorTemplateParameter(), AngelScriptSyntaxHighlighter.TEMPLATE_PARAMETER),
         new AttributesDescriptor(AngelScriptLocalize.colorNamespace(), AngelScriptSyntaxHighlighter.NAMESPACE),
         new AttributesDescriptor(AngelScriptLocalize.colorConstant(), AngelScriptSyntaxHighlighter.CONSTANT),
+        new AttributesDescriptor(AngelScriptLocalize.colorStaticField(), AngelScriptSyntaxHighlighter.STATIC_FIELD),
         new AttributesDescriptor(AngelScriptLocalize.colorField(), AngelScriptSyntaxHighlighter.FIELD),
         new AttributesDescriptor(AngelScriptLocalize.colorProperty(), AngelScriptSyntaxHighlighter.PROPERTY),
         new AttributesDescriptor(AngelScriptLocalize.colorGlobalVariable(), AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE),
         new AttributesDescriptor(AngelScriptLocalize.colorLocalVariable(), AngelScriptSyntaxHighlighter.LOCAL_VARIABLE),
         new AttributesDescriptor(AngelScriptLocalize.colorParameter(), AngelScriptSyntaxHighlighter.PARAMETER),
         new AttributesDescriptor(AngelScriptLocalize.colorMethod(), AngelScriptSyntaxHighlighter.METHOD),
+        new AttributesDescriptor(AngelScriptLocalize.colorStaticMethod(), AngelScriptSyntaxHighlighter.STATIC_METHOD),
         new AttributesDescriptor(AngelScriptLocalize.colorFunctionDeclaration(), AngelScriptSyntaxHighlighter.FUNCTION_DECLARATION),
         new AttributesDescriptor(AngelScriptLocalize.colorFunctionCall(), AngelScriptSyntaxHighlighter.FUNCTION_CALL),
         new AttributesDescriptor(AngelScriptLocalize.colorSpecifier(), AngelScriptSyntaxHighlighter.SPECIFIER),
@@ -97,6 +99,10 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
             namespace <ns>shapes</ns>
             {
                 enum <enum>Axis</enum> { <const>X</const>, <const>Y</const> }
+
+                int <static>Created</static> = 0;
+
+                <class>Circle</class>@ <smethod>Unit</smethod>() { return <class>Circle</class>(); }
             }
 
             funcdef void <alias>Visitor</alias>(<interface>IShape</interface>@ <param>shape</param>);
@@ -134,6 +140,7 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
                         <param>visitor</param>(<param>items</param>[<local>i</local>]);
                 }
                 <ns>shapes</ns>::<enum>Axis</enum> <local>axis</local> = <ns>shapes</ns>::<const>X</const>;
+                <ns>shapes</ns>::<static>Created</static>++;
                 <fcall>print</fcall>(f"{<local>axis</local> :n} of {<param>items</param>.<method>length</method>()}");
                 <fcall>print</fcall>(\"""
                     a heredoc string
@@ -152,6 +159,8 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
             Map.entry("tparam", AngelScriptSyntaxHighlighter.TEMPLATE_PARAMETER),
             Map.entry("ns", AngelScriptSyntaxHighlighter.NAMESPACE),
             Map.entry("const", AngelScriptSyntaxHighlighter.CONSTANT),
+            Map.entry("static", AngelScriptSyntaxHighlighter.STATIC_FIELD),
+            Map.entry("smethod", AngelScriptSyntaxHighlighter.STATIC_METHOD),
             Map.entry("field", AngelScriptSyntaxHighlighter.FIELD),
             Map.entry("prop", AngelScriptSyntaxHighlighter.PROPERTY),
             Map.entry("global", AngelScriptSyntaxHighlighter.GLOBAL_VARIABLE),

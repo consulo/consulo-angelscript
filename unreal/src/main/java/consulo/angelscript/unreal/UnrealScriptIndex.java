@@ -128,6 +128,6 @@ public class UnrealScriptIndex extends FileBasedIndexExtension<String, List<Unre
 
     @Override
     public int getVersion() {
-        return 2;
+        return 3;
     }
 }

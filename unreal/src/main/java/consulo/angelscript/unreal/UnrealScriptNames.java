@@ -29,7 +29,7 @@ import java.util.Set;
  */
 final class UnrealScriptNames {
     /**
-     * {@code BlueprintLibraryNamespacePrefixesToStrip}; a class matching none loses its {@code U}.
+     * {@code BlueprintLibraryNamespacePrefixesToStrip}.
      */
     private static final List<String> NAMESPACE_PREFIXES = List.of("UKismet", "UBlueprint");
 
@@ -49,25 +49,41 @@ final class UnrealScriptNames {
     }
 
     /**
-     * {@code System} of {@code UKismetSystemLibrary}, {@code Gameplay} of {@code UGameplayStatics}.
+     * {@code System} of {@code UKismetSystemLibrary}, {@code Gameplay} of {@code UGameplayStatics},
+     * {@code UGameUserSettings} of {@code UGameUserSettings} - as {@code GetScriptNamespaceForClass}: a prefix and a
+     * suffix are stripped, and the {@code U} only when a suffix was but no prefix.
      */
     static String namespaceOf(String className) {
+        return namespaceOf(className, false);
+    }
+
+    /**
+     * The namespace of the {@code ScriptName} of a class, which keeps its {@code U}.
+     */
+    static String namespaceOfScriptName(String scriptName) {
+        return namespaceOf(scriptName, true);
+    }
+
+    private static String namespaceOf(String className, boolean scriptName) {
         String name = className;
-        boolean stripped = false;
+        boolean foundPrefix = false;
         for (String prefix : NAMESPACE_PREFIXES) {
             if (name.startsWith(prefix) && name.length() > prefix.length()) {
                 name = name.substring(prefix.length());
-                stripped = true;
+                foundPrefix = true;
                 break;
             }
         }
-        if (!stripped && name.length() > 1 && name.charAt(0) == 'U' && Character.isUpperCase(name.charAt(1))) {
-            name = name.substring(1);
-        }
+        boolean foundSuffix = false;
         for (String suffix : NAMESPACE_SUFFIXES) {
             if (name.endsWith(suffix) && name.length() > suffix.length()) {
-                return name.substring(0, name.length() - suffix.length());
+                name = name.substring(0, name.length() - suffix.length());
+                foundSuffix = true;
+                break;
             }
+        }
+        if (!scriptName && !foundPrefix && foundSuffix && name.startsWith("U")) {
+            name = name.substring(1);
         }
         return name;
     }

@@ -32,6 +32,8 @@ color.namespace:
   text: Namespace
 color.constant:
   text: Constant
+color.static.field:
+  text: Static field (namespace variable)
 color.field:
   text: Field
 color.property:
@@ -44,6 +46,8 @@ color.parameter:
   text: Parameter
 color.method:
   text: Method
+color.static.method:
+  text: Static method (namespace function)
 color.function.declaration:
   text: Function declaration
 color.function.call:

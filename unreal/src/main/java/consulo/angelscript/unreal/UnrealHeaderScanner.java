@@ -260,7 +260,7 @@ final class UnrealHeaderScanner {
         }
         if (isStatic) {
             String namespace = type.specifiers().value("ScriptName");
-            add(namespace == null ? UnrealScriptNames.namespaceOf(type.name()) : namespace, UnrealScriptEntry.Kind.NAMESPACE_MEMBER,
+            add(namespace == null ? UnrealScriptNames.namespaceOf(type.name()) : UnrealScriptNames.namespaceOfScriptName(namespace), UnrealScriptEntry.Kind.NAMESPACE_MEMBER,
                 declaration(returnText, name, parameters, false), offset);
             return;
         }

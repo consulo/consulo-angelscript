@@ -167,11 +167,36 @@ public class UnrealScannerTest {
     }
 
     @Test
+    public void testStaticNamespaces() {
+        assertEntries(UnrealHeaderScanner.scan("""
+                UCLASS(meta=(BlueprintThreadSafe, ScriptName="StringLibrary"), MinimalAPI)
+                class UKismetStringLibrary : public UBlueprintFunctionLibrary
+                {
+                    UFUNCTION(BlueprintPure, meta = (BlueprintAutocast))
+                    static ENGINE_API double Conv_StringToDouble(const FString& InString);
+                };
+
+                UCLASS(config=GameUserSettings, MinimalAPI)
+                class UGameUserSettings : public UObject
+                {
+                    UFUNCTION(BlueprintCallable, Category=Settings)
+                    static ENGINE_API UGameUserSettings* GetGameUserSettings();
+                };
+                """),
+            "String NAMESPACE_MEMBER float64 Conv_StringToDouble(const FString& InString);",
+            "UGameUserSettings TYPE class UGameUserSettings : UObject",
+            "UGameUserSettings NAMESPACE_MEMBER UGameUserSettings GetGameUserSettings();",
+            "UKismetStringLibrary TYPE class UKismetStringLibrary : UBlueprintFunctionLibrary");
+    }
+
+    @Test
     public void testNamespaces() {
         assertEquals("System", UnrealScriptNames.namespaceOf("UKismetSystemLibrary"));
         assertEquals("Gameplay", UnrealScriptNames.namespaceOf("UGameplayStatics"));
         assertEquals("Widget", UnrealScriptNames.namespaceOf("UWidgetBlueprintLibrary"));
         assertEquals("AIBlueprintHelper", UnrealScriptNames.namespaceOf("UAIBlueprintHelperLibrary"));
+        assertEquals("UGameUserSettings", UnrealScriptNames.namespaceOf("UGameUserSettings"));
+        assertEquals("ADoor", UnrealScriptNames.namespaceOf("ADoor"));
     }
 
     private static void assertEntries(Map<String, List<UnrealScriptEntry>> entries, String... expected) {
