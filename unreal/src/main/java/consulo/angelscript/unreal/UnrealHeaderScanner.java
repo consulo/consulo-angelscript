@@ -173,8 +173,25 @@ final class UnrealHeaderScanner {
         // a mixin library is a namespace of functions, not a type of script
         if (specifiers.value("ScriptMixin") == null) {
             add(name, UnrealScriptEntry.Kind.TYPE, (struct ? "struct " : "class ") + name + (base == null ? "" : " : " + base), myTokens.offset(from));
+            if (!struct && base != null && base.endsWith("Subsystem")) {
+                addSubsystemGetters(name, base, myTokens.offset(from));
+            }
         }
         return i;
+    }
+
+    /**
+     * {@code UMySubsystem::Get()}, which Hazelight binds for each subsystem; one header tells only the first base, so a
+     * class of any base named {@code ...Subsystem} is taken for one.
+     */
+    private void addSubsystemGetters(String name, String base, int offset) {
+        if (base.equals("ULocalPlayerSubsystem")) {
+            add(name, UnrealScriptEntry.Kind.NAMESPACE_MEMBER, name + " Get(ULocalPlayer LocalPlayer);", offset);
+            add(name, UnrealScriptEntry.Kind.NAMESPACE_MEMBER, name + " Get(APlayerController LocalPlayer);", offset);
+        }
+        else {
+            add(name, UnrealScriptEntry.Kind.NAMESPACE_MEMBER, name + " Get();", offset);
+        }
     }
 
     /**
@@ -253,7 +270,9 @@ final class UnrealHeaderScanner {
             String self = parameters.get(0);
             for (String target : mixin.split("\\s+")) {
                 if (self.startsWith(target + " ") || self.startsWith("const " + target) || self.startsWith(target + "&")) {
-                    add(target, UnrealScriptEntry.Kind.MEMBER, declaration(returnText, name, parameters.subList(1, parameters.size()), false), offset);
+                    List<String> rest = parameters.subList(1, parameters.size());
+                    add(target, UnrealScriptEntry.Kind.MEMBER, declaration(returnText, name, rest, false), offset);
+                    addAccessor(target, returnText, name, rest, offset);
                 }
             }
             return;
@@ -265,6 +284,39 @@ final class UnrealHeaderScanner {
             return;
         }
         add(type.name(), UnrealScriptEntry.Kind.MEMBER, declaration(returnText, name, parameters, constMethod), offset);
+        addAccessor(type.name(), returnText, name, parameters, offset);
+    }
+
+    /**
+     * {@code GetCollisionEnabled()} and {@code SetCollisionEnabled(Value)} are also read and written as the property
+     * {@code CollisionEnabled}, as Hazelight binds them; the accessors of a script property are {@code get_} and
+     * {@code set_} methods.
+     */
+    private void addAccessor(String type, String returnText, String name, List<String> parameters, int offset) {
+        String property = accessorProperty(name);
+        if (property == null) {
+            return;
+        }
+        if (name.startsWith("Get") && parameters.isEmpty() && !returnText.equals("void")) {
+            add(type, UnrealScriptEntry.Kind.MEMBER, declaration(returnText, "get_" + property, parameters, true), offset);
+        }
+        else if (name.startsWith("Set") && parameters.size() == 1) {
+            add(type, UnrealScriptEntry.Kind.MEMBER, declaration("void", "set_" + property, parameters, false), offset);
+        }
+    }
+
+    /**
+     * {@code CollisionEnabled} of {@code GetCollisionEnabled}, {@code bHidden} of {@code SetbHidden}.
+     */
+    private static @Nullable String accessorProperty(String name) {
+        if (name.length() <= 3 || !(name.startsWith("Get") || name.startsWith("Set"))) {
+            return null;
+        }
+        char first = name.charAt(3);
+        if (Character.isUpperCase(first) || first == 'b' && name.length() > 4 && Character.isUpperCase(name.charAt(4))) {
+            return name.substring(3);
+        }
+        return null;
     }
 
     private static String declaration(String returnType, String name, List<String> parameters, boolean constMethod) {
@@ -362,8 +414,21 @@ final class UnrealHeaderScanner {
      * Reads {@code enum class EFoo : uint8 { A UMETA(...), B = 2 }}; returns the index after it.
      */
     private int readEnum(int from) {
+        if (myTokens.is(from, CPsiTokens.NAMESPACE_KEYWORD) && myTokens.is(from + 1, CPsiTokens.IDENTIFIER)
+            && myTokens.is(from + 2, CPsiTokens.LBRACE) && myTokens.is(from + 3, CPsiTokens.ENUM_KEYWORD)) {
+            // namespace ECollisionEnabled { enum Type { ... } }, an enum of the name of its namespace
+            int end = myTokens.skipBalanced(from + 2);
+            readEnum(from + 3, from + 1);
+            return end;
+        }
+        return readEnum(from, -1);
+    }
+
+    /**
+     * {@code nameOverride}, when not -1, is the index of the name the enum takes instead of its own.
+     */
+    private int readEnum(int from, int nameOverride) {
         if (!myTokens.is(from, CPsiTokens.ENUM_KEYWORD)) {
-            // namespace EOld { enum Type { ... } } is left out
             return from;
         }
         int i = from + 1;
@@ -388,10 +453,13 @@ final class UnrealHeaderScanner {
             }
             i++;
         }
-        String name = myTokens.text(nameIndex);
         if (!myTokens.is(i, CPsiTokens.LBRACE) || !myTokens.is(nameIndex, CPsiTokens.IDENTIFIER)) {
             return i + 1;
         }
+        if (nameOverride >= 0) {
+            nameIndex = nameOverride;
+        }
+        String name = myTokens.text(nameIndex);
 
         int close = myTokens.skipBalanced(i) - 1;
         List<String> constants = new ArrayList<>();

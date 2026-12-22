@@ -75,6 +75,7 @@ public class UnrealScannerTest {
             "ADoor MEMBER TArray<AActor> Keys;",
             "ADoor MEMBER void Open(const FVector& From, AActor Opener);",
             "ADoor MEMBER const FBox& GetBounds() const;",
+            "ADoor MEMBER const FBox& get_Bounds() const;",
             "ADoor MEMBER void Opened(int32 Times);");
     }
 
@@ -164,6 +165,64 @@ public class UnrealScannerTest {
             "Math NAMESPACE_MEMBER float64 Max(float64 A, float64 B);",
             "TArray TYPE class TArray<class T>",
             "TArray MEMBER void Add(const T&in Value);");
+    }
+
+    @Test
+    public void testAccessorsAndNamespaceEnums() {
+        assertEntries(UnrealHeaderScanner.scan("""
+                UENUM(BlueprintType)
+                namespace ECollisionEnabled
+                {
+                    enum Type : int
+                    {
+                        NoCollision UMETA(DisplayName="No Collision"),
+                        QueryOnly,
+                    };
+                }
+
+                UCLASS()
+                class ENGINE_API UPrimitiveComponent : public USceneComponent
+                {
+                    GENERATED_BODY()
+                    UFUNCTION(BlueprintCallable, Category="Collision")
+                    virtual void SetCollisionEnabled(ECollisionEnabled::Type NewType);
+
+                    UFUNCTION(BlueprintPure, Category="Collision")
+                    virtual ECollisionEnabled::Type GetCollisionEnabled() const;
+
+                    UFUNCTION(BlueprintCallable)
+                    void SetupAttachment(USceneComponent* Parent, FName Socket);
+                };
+                """),
+            "ECollisionEnabled GLOBAL enum ECollisionEnabled { NoCollision, QueryOnly }",
+            "UPrimitiveComponent TYPE class UPrimitiveComponent : USceneComponent",
+            "UPrimitiveComponent MEMBER void SetCollisionEnabled(ECollisionEnabled NewType);",
+            "UPrimitiveComponent MEMBER void set_CollisionEnabled(ECollisionEnabled NewType);",
+            "UPrimitiveComponent MEMBER ECollisionEnabled GetCollisionEnabled() const;",
+            "UPrimitiveComponent MEMBER ECollisionEnabled get_CollisionEnabled() const;",
+            "UPrimitiveComponent MEMBER void SetupAttachment(USceneComponent Parent, FName Socket);");
+    }
+
+    @Test
+    public void testSubsystems() {
+        assertEntries(UnrealHeaderScanner.scan("""
+                UCLASS()
+                class MMONET_API UMmoWorldSubsystem : public UGameInstanceSubsystem
+                {
+                    GENERATED_BODY()
+                };
+
+                UCLASS()
+                class UInputSubsystem : public ULocalPlayerSubsystem
+                {
+                    GENERATED_BODY()
+                };
+                """),
+            "UInputSubsystem TYPE class UInputSubsystem : ULocalPlayerSubsystem",
+            "UInputSubsystem NAMESPACE_MEMBER UInputSubsystem Get(ULocalPlayer LocalPlayer);",
+            "UInputSubsystem NAMESPACE_MEMBER UInputSubsystem Get(APlayerController LocalPlayer);",
+            "UMmoWorldSubsystem TYPE class UMmoWorldSubsystem : UGameInstanceSubsystem",
+            "UMmoWorldSubsystem NAMESPACE_MEMBER UMmoWorldSubsystem Get();");
     }
 
     @Test

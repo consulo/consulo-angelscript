@@ -135,6 +135,11 @@ final class UnrealScriptNames {
                 i = end;
                 continue;
             }
+            // ECollisionEnabled::Type, the enum of an old namespace enum, is ECollisionEnabled
+            if (token.type() == CPsiTokens.DOUBLE_COLON && i + 1 < tokens.size() && tokens.get(i + 1).text().equals("Type")) {
+                i++;
+                continue;
+            }
             if (word.equals("float")) {
                 word = "float32";
             }
