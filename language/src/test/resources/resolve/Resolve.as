@@ -62,3 +62,26 @@ void Main(int /*decl:param*/param)
     for (int /*decl:i*/i = 0; /*ref:i*/i < 3; /*ref:i*/i++) {}
     /*ref:none*/Unknown();
 }
+
+class TArrayIterator<class T>
+{
+    T& Proceed() {}
+}
+
+class TArray<class T>
+{
+    TArrayIterator<T> Iterator() {}
+}
+
+class FEffect
+{
+    int /*decl:Id*/Id;
+}
+
+void Effects(TArray<FEffect> Effects)
+{
+    for (const FEffect& Effect : Effects)
+        Effect./*ref:Id*/Id++;
+    for (auto Effect : Effects)
+        Effect./*ref:Id*/Id++;
+}

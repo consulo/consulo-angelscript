@@ -39,6 +39,10 @@ class AScoringActor : AActor
         TArray<int> Values;
         for (int Value : Values)
             Print(f"Value {Value}");
+        for (const int& Value : Values)
+            Print(f"Value {Value}");
+        for (auto Value : Values)
+            Print(f"Value {Value}");
         Log(f"Town map: {CurrentTown.IsEmpty() ? "(world)" : CurrentTown} -> {Points :03d} {Points =}");
 
         TMap<FName, int> Scores;

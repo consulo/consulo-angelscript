@@ -156,12 +156,30 @@ public final class AngelScriptTypeInference {
             return resolveType(type, owner);
         }
         if (declaration instanceof AngelScriptParameter parameter) {
-            return resolveType(parameter.getType(), owner);
+            AngelScriptType type = parameter.getType();
+            if (type != null && type.isAuto() && parameter.getParent() instanceof PsiElement statement
+                && statement.getNode().getElementType() == AngelScriptElements.FOREACH_STATEMENT) {
+                return typeOfRangeElement(statement);
+            }
+            return resolveType(type, owner);
         }
         if (declaration instanceof AngelScriptVirtualProperty property) {
             return resolveType(property.getType(), owner);
         }
         return null;
+    }
+
+    /**
+     * The element {@code for (auto Value : Values)} gives: Hazelight's preprocessor makes it
+     * {@code auto It = Values.Iterator(); ... Value = It.Proceed();}.
+     */
+    private static @Nullable AngelScriptResolvedType typeOfRangeElement(PsiElement statement) {
+        PsiElement colon = AngelScriptPsiUtil.child(statement, AngelScriptTokens.COLON);
+        PsiElement iterable = colon == null ? null : PsiTreeUtil.skipWhitespacesAndCommentsForward(colon);
+        if (iterable == null) {
+            return null;
+        }
+        return typeOfOperatorCall(typeOfOperatorCall(typeOf(iterable), "Iterator"), "Proceed");
     }
 
     /**
@@ -183,7 +201,7 @@ public final class AngelScriptTypeInference {
             if (owner != null && owner.declaration() instanceof AngelScriptClassDeclaration ownerClass) {
                 int index = ownerClass.getTemplateParameters().indexOf(parameter);
                 if (index >= 0 && index < owner.arguments().size()) {
-                    return resolveType(owner.arguments().get(index), null);
+                    return resolveType(owner.arguments().get(index), owner.context());
                 }
             }
             return null;
@@ -193,7 +211,7 @@ public final class AngelScriptTypeInference {
         }
         if (target instanceof AngelScriptClassDeclaration || target instanceof AngelScriptEnumDeclaration
             || target instanceof AngelScriptFunctionDeclaration) {
-            return new AngelScriptResolvedType(target, reference.getTemplateArguments());
+            return new AngelScriptResolvedType(target, reference.getTemplateArguments(), owner);
         }
         return null;
     }

@@ -190,10 +190,11 @@ public class AngelScriptStatementParsing extends AngelScriptParsingBase {
         PsiBuilder.Marker statement = mark();
         advance();
         expect(LPARENTH, "(");
-        // for (int Value : Values), the range for of Hazelight's Angelscript, is a foreach
-        if (speculate(() -> types().parseType() && consumeName() && at(COLON))) {
+        // for (const FItem& Value : Values), the range for of Hazelight's Angelscript, is a foreach
+        if (speculate(() -> types().parseType() && (consume(AND) || true) && consumeName() && at(COLON))) {
             PsiBuilder.Marker variable = mark();
             types().parseType();
+            consume(AND);
             consumeName();
             variable.done(PARAMETER);
             parseForeachTail(statement);
