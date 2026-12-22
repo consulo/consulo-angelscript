@@ -38,8 +38,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The color of a name by what it declares or resolves to, as Java and C# color theirs: a class or a struct as a
- * class, an enum constant or a constant as a static field, a field, a method, a local, a parameter; a function or a
- * variable of a namespace as a static one.
+ * class, an enum constant or a constant as a static field, a field, a method, a local, a parameter; a call of a
+ * function of a namespace and a variable of a namespace as static ones.
  *
  * @author VISTALL
  * @since 2026-11-24
@@ -98,11 +98,11 @@ final class AngelScriptSemanticHighlighting {
                 // Length of get_Length, an accessor read as a property
                 return name.equals(function.getName()) ? AngelScriptSyntaxHighlighter.METHOD : AngelScriptSyntaxHighlighter.PROPERTY;
             }
-            if (isInNamespace(function)) {
-                // Gameplay::GetPlayerController, a static function of Unreal Engine or of a script namespace
-                return AngelScriptSyntaxHighlighter.STATIC_METHOD;
+            if (declaration) {
+                return AngelScriptSyntaxHighlighter.FUNCTION_DECLARATION;
             }
-            return declaration ? AngelScriptSyntaxHighlighter.FUNCTION_DECLARATION : AngelScriptSyntaxHighlighter.FUNCTION_CALL;
+            // a call of Gameplay::GetPlayerController, a static function of Unreal Engine or of a script namespace
+            return isInNamespace(function) ? AngelScriptSyntaxHighlighter.STATIC_METHOD : AngelScriptSyntaxHighlighter.FUNCTION_CALL;
         }
         return null;
     }

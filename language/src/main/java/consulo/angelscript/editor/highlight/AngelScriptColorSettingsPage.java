@@ -102,7 +102,7 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
 
                 int <static>Created</static> = 0;
 
-                <class>Circle</class>@ <smethod>Unit</smethod>() { return <class>Circle</class>(); }
+                <class>Circle</class>@ <fdecl>Unit</fdecl>() { return <class>Circle</class>(); }
             }
 
             funcdef void <alias>Visitor</alias>(<interface>IShape</interface>@ <param>shape</param>);
@@ -141,6 +141,7 @@ public class AngelScriptColorSettingsPage implements ColorSettingsPage {
                 }
                 <ns>shapes</ns>::<enum>Axis</enum> <local>axis</local> = <ns>shapes</ns>::<const>X</const>;
                 <ns>shapes</ns>::<static>Created</static>++;
+                <ns>shapes</ns>::<smethod>Unit</smethod>();
                 <fcall>print</fcall>(f"{<local>axis</local> :n} of {<param>items</param>.<method>length</method>()}");
                 <fcall>print</fcall>(\"""
                     a heredoc string

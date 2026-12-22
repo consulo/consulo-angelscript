@@ -47,7 +47,7 @@ color.parameter:
 color.method:
   text: Method
 color.static.method:
-  text: Static method (namespace function)
+  text: Static method call (namespace function)
 color.function.declaration:
   text: Function declaration
 color.function.call:
